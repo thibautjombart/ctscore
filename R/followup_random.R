@@ -31,7 +31,7 @@ is_eligible <- function(t, opens, closes, detection_date) {
 #'
 #' @param duration an `integer` indicating the number of days after the last
 #'   exposure a contact should be followed for; usually determined according to
-#'   the incubation time distribution; defaults to 21 days
+#'   the incubation period distribution; defaults to 21 days
 #'
 #' @return `x` with columns `last_visit_date` and `detection_date` updated according to the follow-up strategy.
 #'
@@ -43,7 +43,7 @@ is_eligible <- function(t, opens, closes, detection_date) {
 #' - `closes` = last exposure + `duration`
 #'
 
-`_followup_random` <- function(x, time, delay, duration, coverage) {
+`_followup_random` <- function(x, delay, duration, coverage) {
   ## one row per contact, each with its own follow-up window:
   ##   opens  = first exposure + delay
   ##   closes = last exposure + duration
@@ -53,7 +53,10 @@ is_eligible <- function(t, opens, closes, detection_date) {
     contact_id = names(first_exp),
     opens = as.integer(first_exp) + delay,
     closes = as.integer(last_exp) + duration,
-    onset_date = x$linelist$onset_date[match(names(first_exp), x$linelist$contact_id)],
+    onset_date = x$linelist$onset_date[match(
+      names(first_exp),
+      x$linelist$contact_id
+    )],
     ## @thibautjombart do we use the last_visit_date from x?
     last_visit_date = NA_real_,
     # as.integer(x$last_visit_date[match(names(first_exp), x$contact_id)]),

@@ -18,10 +18,6 @@
 #' @param coverage the expected proportion of contacts visited at any time step; defaults
 #'   to 0 - no follow-up
 #'
-#' @param time an `integer` indicating the number of days to run the simulation
-#'   for; starts from the most recent date in `x`, be it in follow-up
-#'   history or in exposures; defaults to 1 day
-#'
 #' @param delay an `integer` the minimum delay for follow-up to start, after the
 #'   first exposure of the concerned contact; defaults to 1 - visit can start
 #'   the day after the first exposure
@@ -58,22 +54,22 @@
 #'   sim_followup(coverage = 0.2, delay = 7, strategy = "random") |>
 #'   plot()
 #'
-sim_followup <- function(x,
-                         time = 1,
-                         delay = 1,
-                         duration = 21,
-                         coverage = 0,
-                         strategy = c(
-                           "random",
-                           "geo_random",
-                           "ctscore",
-                           "geo_ctscore"
-                         )) {
+sim_followup <- function(
+  x,
+  delay = 1,
+  duration = 21,
+  coverage = 0,
+  strategy = c(
+    "random",
+    "geo_random",
+    "ctscore",
+    "geo_ctscore"
+  )
+) {
   # Check inputs
   if (!inherits(x, "ctdata")) {
     stop("x must be a ctdata object")
   }
-  time <- process_duration(time, "time", strictly_positive = TRUE)
   delay <- process_duration(delay, "delay", strictly_positive = TRUE)
   duration <- process_duration(duration, "duration", strictly_positive = TRUE)
   coverage <- process_proportion(coverage, "coverage")
@@ -82,7 +78,6 @@ sim_followup <- function(x,
   f_strategy <- get(paste0("_followup_", strategy))
   out <- f_strategy(
     x,
-    time = time,
     delay = delay,
     duration = duration,
     coverage = coverage

@@ -6,7 +6,6 @@
 \usage{
 sim_followup(
   x,
-  time = 1,
   delay = 1,
   duration = 21,
   coverage = 0,
@@ -15,10 +14,6 @@ sim_followup(
 }
 \arguments{
 \item{x}{a \code{ctdata} object}
-
-\item{time}{an \code{integer} indicating the number of days to run the simulation
-for; starts from the most recent date in \code{x}, be it in follow-up
-history or in exposures; defaults to 1 day}
 
 \item{delay}{an \code{integer} the minimum delay for follow-up to start, after the
 first exposure of the concerned contact; defaults to 1 - visit can start
