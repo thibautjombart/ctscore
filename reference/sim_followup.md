@@ -15,7 +15,6 @@ the simulated follow-up data added.
 ``` r
 sim_followup(
   x,
-  time = 1,
   delay = 1,
   duration = 21,
   coverage = 0,
@@ -28,12 +27,6 @@ sim_followup(
 - x:
 
   a `ctdata` object
-
-- time:
-
-  an `integer` indicating the number of days to run the simulation for;
-  starts from the most recent date in `x`, be it in follow-up history or
-  in exposures; defaults to 1 day
 
 - delay:
 
