@@ -21,9 +21,8 @@ is_eligible <- function(t, opens, closes, detection_date) {
 #'
 #' @param x a `ctdata` object
 #'
-#' @param coverage the expected proportion of contacts visited at any time step; defaults
-#'   to 0 - no follow-up
-#'
+#' @param coverage the expected proportion of contacts visited at any time step;
+#'   defaults to 0 - no follow-up
 #'
 #' @param delay an `integer` the minimum delay for follow-up to start, after the
 #'   first exposure of the concerned contact; defaults to 1 - visit can start
@@ -33,12 +32,21 @@ is_eligible <- function(t, opens, closes, detection_date) {
 #'   exposure a contact should be followed for; usually determined according to
 #'   the incubation period distribution; defaults to 21 days
 #'
-#' @return `x` with columns `last_visit_date` and `detection_date` updated according to the follow-up strategy.
-#'
-#' @seealso [sim_ctdata()] and [sim_followup()] to simulate contact tracing data and follow-up strategies
+#' @return `x` with the following additional columns in the `$linelist`
+#'   component:
+#' 
+#'  - `last_visit_date` the last day the contact was visited
+#'  - `detection_date` the day the contact was detected as symptomatic
+#'  - `ever_visited` a logical indicating whether the contact was ever visited
+#'  - `detected` a logical indicating whether the contact was ever detected as 
+#'    symptomatic
+#'    
+#' @seealso [sim_ctdata()] and [sim_followup()] to simulate contact tracing data
+#'   and follow-up strategies
 #'
 #' @details
-#' A contact is considered eligible for followup when the current time step `t` lies between:
+#' A contact is considered eligible for followup when the current time step `t`
+#' lies between:
 #' - `opens` = first exposure + `delay`
 #' - `closes` = last exposure + `duration`
 #'
@@ -95,5 +103,7 @@ is_eligible <- function(t, opens, closes, detection_date) {
   i <- match(x$linelist$contact_id, ct$contact_id)
   x$linelist$last_visit_date <- ct$last_visit_date[i]
   x$linelist$detection_date <- ct$detection_date[i]
+  x$linelist$ever_visited <- !is.na(x$linelist$last_visit_date)
+  x$linelist$detected <- !is.na(x$linelist$detection_date)
   x
 }

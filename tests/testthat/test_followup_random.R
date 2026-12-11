@@ -6,6 +6,9 @@ test_that("random follow-up with coverage = 0 records nothing", {
   expect_true(all(is.na(y$linelist$detection_date)))
 })
 
+
+
+
 test_that("random follow-up detects a symptomatic contact within its window", {
   ## contact A infected (onset day 12), contact B never infected; both exposed day 10
   x <- make_ctdata(
@@ -37,8 +40,13 @@ test_that("random follow-up detects a symptomatic contact within its window", {
   expect_false(is.na(a$detection_date))
   expect_equal(a$detection_date, 12)
   expect_equal(a$last_visit_date, 11)
+  expect_true(a$ever_visited)
+  expect_true(a$detected)
 
   ## B: never symptomatic; visited to end of window, never detected
   expect_true(is.na(b$detection_date))
   expect_equal(b$last_visit_date, 31)
+  expect_true(b$ever_visited)
+  expect_false(b$detected)
+  
 })
