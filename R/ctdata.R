@@ -63,7 +63,7 @@ tibble::as_tibble
 #' @exportS3Method tibble::as_tibble
 #'
 #' @examples
-#' x <- sim_ctdata(5)
+#' x <- sim_ctdata(n_contacts = 5, duration = 10)
 #' as_tibble(x) # flat: one row per exposure
 #' as_tibble(x, by_contact = TRUE) # nested: one row per contact
 as_tibble.ctdata <- function(x, ..., by_contact = FALSE) {

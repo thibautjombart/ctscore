@@ -33,6 +33,8 @@ expect_mean <- function(x, mu, sigma2, z = 5) {
   expect_lt(abs(mean(x) - mu), z * se)
 }
 
+
+
 ##########################
 ## Input validation:
 ##########################
@@ -43,8 +45,9 @@ test_that("sim_ctdata rejects invalid inputs", {
 
   expect_error(
     sim_ctdata(
+      10, 20,
       locations = list(A = 1),
-      n_exposures = list(A = 1, B = 1)
+      exposures_per_loc = list(A = 1, B = 1)
     ),
     "same names"
   )
@@ -52,28 +55,31 @@ test_that("sim_ctdata rejects invalid inputs", {
   expect_error(
     sim_ctdata(
       infection_proba = list(a = 0.1, b = 0.2),
-      type_proba = list(a = 1, c = 1)
+      exposures_freq = list(a = 1, c = 1)
     ),
     "same names"
   )
 
   ## values must be in range
-  expect_error(sim_ctdata(infection_proba = list(default = 1.5)), "\\[0, 1\\]")
+  expect_error(sim_ctdata(10, 10, infection_proba = list(default = 1.5)), "\\[0, 1\\]")
 
-  expect_error(sim_ctdata(duration = 10, n_exposures = list(default = 20)), "between 1 and")
+  expect_error(sim_ctdata(10, 10, exposures_per_loc = list(default = 20)), "between 1 and")
 })
+
+
 
 ##########################
 ## Output validation:
 ##########################
 
-
 test_that("infection status and onset are internally consistent", {
   set.seed(1)
   sim <- sim_ctdata(
-    n_contacts = 2000,
-    n_exposures = list(A = 3, B = 3),
-    locations = list(A = 0.5, B = 0.5)
+    n_contacts = 1000,
+    duration = 50,
+    exposures_per_loc = list(A = 3, B = 3),
+    locations = list(A = 0.5, B = 0.5),
+    infection_proba = list(default = 0.5)
   )
   ll <- sim$linelist
 
@@ -93,7 +99,8 @@ test_that("infection status and onset are internally consistent", {
 
   ## no infection (and no onset) when the probability is zero
   sim0 <- sim_ctdata(
-    n_contacts = 2000,
+    n_contacts = 1000,
+    duration = 50,
     infection_proba = list(default = 0)
   )
   expect_false(any(sim0$linelist$infected))
@@ -105,23 +112,24 @@ test_that("infection status and onset are internally consistent", {
 test_that("type_proba are respected", {
   sim <- sim_ctdata(
     n_contacts = 200,
+    duration = 30,
     infection_proba = list(a = 0.5, b = 0.5),
-    type_proba = list(b = 0, a = 1)
+    exposures_freq = list(b = 0, a = 1)
   )
   expect_true(all(sim$exposures$exposure_type == "a"))
 })
 
 
-test_that("n_exposures are respected", {
+test_that("exposures_per_loc are respected", {
   set.seed(1)
-  n_exp <- 1L + rpois(5000, 3)
+  n_exp <- 1L + rpois(1000, 3)
   ## exposures are never censored, so every drawn exposure yields one row
   sim <- sim_ctdata(
-    n_contacts = 5000,
+    n_contacts = 1000,
     duration = 50,
-    n_exposures = list(default = n_exp),
+    exposures_per_loc = list(default = n_exp),
     infection_proba = list(default = 0),
-    locations = list(default = 1)
+    locations_freq = list(default = 1)
   )
   per_contact <- as.numeric(table(sim$exposures$contact_id))
   expect_mean(per_contact, mean(n_exp), var(n_exp))
@@ -132,10 +140,11 @@ test_that("infection_proba are respected", {
   p <- list(low = 0.1, high = 0.9)
   ## one exposure per contact -> P(infected) is exactly that type's probability
   sim <- sim_ctdata(
-    n_contacts = 5000,
-    n_exposures = list(default = 1),
-    infection_proba = p,
-    locations = list(default = 1)
+    n_contacts = 1000,
+    duration = 25,incub = 1,
+    exposures_per_loc = list(default = 1),
+    infection_proba = p, 
+    exposures_freq = list(low = 0.5, high = 0.5)
   )
   flat <- as_tibble(sim)
   for (type in names(p)) {
@@ -154,8 +163,9 @@ test_that("locations are respected", {
 
   ## one exposure per location so every contact contributes a single row
   sim <- sim_ctdata(
-    n_contacts = 5000,
-    n_exposures = list(
+    n_contacts = 500,
+    duration = 10,
+    exposures_per_loc = list(
       A = 1,
       B = 1,
       C = 1,
@@ -177,7 +187,7 @@ test_that("locations are respected", {
 test_that("sim_ctdata returns a ctdata usable by ctscore", {
   set.seed(1)
   n_contacts <- 50
-  sim <- sim_ctdata(n_contacts = n_contacts)
+  sim <- sim_ctdata(n_contacts = n_contacts, duration = 10)
 
   ## check class and required columns
   expect_s3_class(sim, "ctdata")

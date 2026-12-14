@@ -1,5 +1,5 @@
 test_that("sim_followup() issues correct errors", {
-  x <- sim_ctdata(5)
+  x <- sim_ctdata(5, duration = 10)
 
   msg <- "x must be a ctdata object"
   expect_error(sim_followup("lkjdsf"), msg)

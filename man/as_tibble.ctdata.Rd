@@ -28,7 +28,7 @@ Two formats are available:
 }
 }
 \examples{
-x <- sim_ctdata(5)
+x <- sim_ctdata(n_contacts = 5, duration = 10)
 as_tibble(x) # flat: one row per exposure
 as_tibble(x, by_contact = TRUE) # nested: one row per contact
 }

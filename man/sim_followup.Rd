@@ -56,7 +56,12 @@ second, third, etc.
 }
 }
 \examples{
-sim_ctdata() |>
+sim_ctdata(
+  n_contacts = 50, 
+  duration = 30, 
+  exposures_freq = list(low = 0.9, high = 0.1),
+  infection_proba = list(low = 0.2, high = 0.95)
+  ) |>
   sim_followup(coverage = 0.2, delay = 7, strategy = "random") |>
   plot()
 

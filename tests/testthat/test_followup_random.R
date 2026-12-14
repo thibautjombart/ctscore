@@ -1,5 +1,10 @@
 test_that("random follow-up with coverage = 0 records nothing", {
-  x <- sim_ctdata(10)
+  x <- sim_ctdata(
+    n_contacts = 10, 
+    duration = 30, 
+    exposures_per_loc = list(default = 10), 
+    infection_proba = list(default = 0.5)
+  )
   y <- sim_followup(x, coverage = 0, strategy = "random")
 
   expect_true(all(is.na(y$linelist$last_visit_date)))
