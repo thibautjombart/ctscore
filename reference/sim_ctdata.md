@@ -8,13 +8,13 @@ Infected contacts develop symptoms after an incubation period.
 
 ``` r
 sim_ctdata(
-  n_contacts = 100,
-  duration = 30,
-  incub = 1:7,
-  locations = list(default = 1),
-  n_exposures = list(default = 1),
-  infection_proba = list(default = 0.1),
-  type_proba = NULL
+  n_contacts,
+  duration,
+  incub = 1,
+  locations_freq = list(default = 1),
+  exposures_freq = list(default = 1),
+  exposures_per_loc = list(default = 1),
+  infection_proba = list(default = 0)
 )
 ```
 
@@ -22,35 +22,42 @@ sim_ctdata(
 
 - n_contacts:
 
-  Number of contacts to simulate.
+  An `integer` indicating the number of contacts to simulate. No
+  default.
 
 - duration:
 
-  Length of the exposure period (days).
+  An `integer` indicating the length of the simulated time window in
+  days. No default.
 
 - incub:
 
-  Integer vector of incubation periods (days), sampled with replacement.
+  An `integer` vector of incubation periods (days), sampled with
+  replacement. Defaults to 1, i.e. all incubations are 1 day.
 
-- locations:
+- locations_freq:
 
-  Named list giving the probability of each location being assigned to a
-  contact. Names must match `n_exposures`.
+  Named list giving the relative frequency of each location among
+  simulated contacts. Defaults to a single location called 'default'.
 
-- n_exposures:
+- exposures_freq:
+
+  Named list giving the relative frequency of each type of exposure.
+  Defaults to a single type of exposure called 'default'.
+
+- exposures_per_loc:
 
   Named list giving the number of exposures per contact for each
-  location. Names must match `locations`.
+  location. An `integer` vector can be specified per location, in which
+  case numbers are sampled with replacement for each contact. The names
+  of the list must match the names of `locations_freq`. Defaults to the
+  location 'default' having a single exposure per contact.
 
 - infection_proba:
 
   Named list giving the probability of infection for each exposure type.
-  Names must match `type_proba`.
-
-- type_proba:
-
-  Named list giving the relative probability of each exposure type.
-  Names must match `infection_proba`. Defaults to uniform.
+  Names must match the names of `exposures_freq`. Defaults to a single
+  exposure type called 'default' with probability 0 (no transmission).
 
 ## Value
 
@@ -71,39 +78,39 @@ Cyril Geismar
 x <- sim_ctdata(
   n_contacts = 10,
   duration = 30,
-  incub = 1:7,
-  locations = list(cityA = 0.8, cityB = 0.2),
-  n_exposures = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
-  infection_proba = list(household = 0.2, funeral = 0.4),
-  type_proba = list(household = 0.7, funeral = 0.3)
+  incub = 1,
+  locations_freq = list(cityA = 0.8, cityB = 0.2),
+  exposures_freq = list(household = 0.7, funeral = 0.3),
+  exposures_per_loc = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
+  infection_proba = list(household = 0.2, funeral = 0.4)
 )
 head(x)
 #> $linelist
 #> # A tibble: 10 × 6
 #>    contact_id location last_visit_date infected onset_date infection_date
 #>    <chr>      <chr>              <dbl> <lgl>         <dbl>          <dbl>
-#>  1 1          cityA                 NA TRUE              5              2
-#>  2 10         cityA                 NA TRUE             22             20
+#>  1 1          cityA                 NA FALSE            NA             NA
+#>  2 10         cityA                 NA TRUE             21             20
 #>  3 2          cityA                 NA FALSE            NA             NA
-#>  4 3          cityA                 NA TRUE              6              1
+#>  4 3          cityA                 NA TRUE              9              8
 #>  5 4          cityA                 NA FALSE            NA             NA
 #>  6 5          cityA                 NA TRUE             23             22
-#>  7 6          cityA                 NA TRUE             11              5
+#>  7 6          cityA                 NA TRUE              6              5
 #>  8 7          cityA                 NA FALSE            NA             NA
-#>  9 8          cityA                 NA TRUE              4              2
-#> 10 9          cityA                 NA TRUE             35             30
+#>  9 8          cityA                 NA TRUE              3              2
+#> 10 9          cityA                 NA TRUE             31             30
 #> 
 #> $exposures
 #> # A tibble: 20 × 3
 #>    contact_id  date exposure_type
 #>    <chr>      <int> <chr>        
-#>  1 1              2 funeral      
-#>  2 1             23 household    
+#>  1 1              2 household    
+#>  2 1              3 funeral      
 #>  3 10            20 household    
 #>  4 10            23 funeral      
-#>  5 2              1 funeral      
-#>  6 2              7 household    
-#>  7 3              1 funeral      
+#>  5 2              1 household    
+#>  6 2             10 funeral      
+#>  7 3              2 household    
 #>  8 3              8 funeral      
 #>  9 4              9 funeral      
 #> 10 4             10 funeral      

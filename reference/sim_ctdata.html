@@ -44,13 +44,13 @@ contacts develop symptoms after an incubation period.</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">sim_ctdata</span><span class="op">(</span></span>
-<span>  n_contacts <span class="op">=</span> <span class="fl">100</span>,</span>
-<span>  duration <span class="op">=</span> <span class="fl">30</span>,</span>
-<span>  incub <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">7</span>,</span>
-<span>  locations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  n_exposures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
-<span>  infection_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>,</span>
-<span>  type_proba <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  <span class="va">n_contacts</span>,</span>
+<span>  <span class="va">duration</span>,</span>
+<span>  incub <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  locations_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  exposures_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  exposures_per_loc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>,</span>
+<span>  infection_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>default <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -59,34 +59,44 @@ contacts develop symptoms after an incubation period.</p>
 
 
 <dl><dt id="arg-n-contacts">n_contacts<a class="anchor" aria-label="anchor" href="#arg-n-contacts"></a></dt>
-<dd><p>Number of contacts to simulate.</p></dd>
+<dd><p>An <code>integer</code> indicating the number of contacts to simulate.
+No default.</p></dd>
 
 
 <dt id="arg-duration">duration<a class="anchor" aria-label="anchor" href="#arg-duration"></a></dt>
-<dd><p>Length of the exposure period (days).</p></dd>
+<dd><p>An <code>integer</code> indicating the length of the simulated time
+window in days. No default.</p></dd>
 
 
 <dt id="arg-incub">incub<a class="anchor" aria-label="anchor" href="#arg-incub"></a></dt>
-<dd><p>Integer vector of incubation periods (days), sampled with replacement.</p></dd>
+<dd><p>An <code>integer</code> vector of incubation periods (days), sampled with
+replacement. Defaults to 1, i.e. all incubations are 1 day.</p></dd>
 
 
-<dt id="arg-locations">locations<a class="anchor" aria-label="anchor" href="#arg-locations"></a></dt>
-<dd><p>Named list giving the probability of each location being assigned to a contact.
-Names must match <code>n_exposures</code>.</p></dd>
+<dt id="arg-locations-freq">locations_freq<a class="anchor" aria-label="anchor" href="#arg-locations-freq"></a></dt>
+<dd><p>Named list giving the relative frequency of each
+location among simulated contacts. Defaults to a single location called
+'default'.</p></dd>
 
 
-<dt id="arg-n-exposures">n_exposures<a class="anchor" aria-label="anchor" href="#arg-n-exposures"></a></dt>
-<dd><p>Named list giving the number of exposures per contact for each location.
-Names must match <code>locations</code>.</p></dd>
+<dt id="arg-exposures-freq">exposures_freq<a class="anchor" aria-label="anchor" href="#arg-exposures-freq"></a></dt>
+<dd><p>Named list giving the relative frequency of each type
+of exposure. Defaults to a single type of exposure called 'default'.</p></dd>
+
+
+<dt id="arg-exposures-per-loc">exposures_per_loc<a class="anchor" aria-label="anchor" href="#arg-exposures-per-loc"></a></dt>
+<dd><p>Named list giving the number of exposures per
+contact for each location. An <code>integer</code> vector can be specified per
+location, in which case numbers are sampled with replacement for each
+contact. The names of the list must match the names of <code>locations_freq</code>.
+Defaults to the location 'default' having a single exposure per contact.</p></dd>
 
 
 <dt id="arg-infection-proba">infection_proba<a class="anchor" aria-label="anchor" href="#arg-infection-proba"></a></dt>
-<dd><p>Named list giving the probability of infection for each exposure type.
-Names must match <code>type_proba</code>.</p></dd>
-
-
-<dt id="arg-type-proba">type_proba<a class="anchor" aria-label="anchor" href="#arg-type-proba"></a></dt>
-<dd><p>Named list giving the relative probability of each exposure type. Names must match <code>infection_proba</code>. Defaults to uniform.</p></dd>
+<dd><p>Named list giving the probability of infection for
+each exposure type. Names must match the names of <code>exposures_freq</code>.
+Defaults to a single exposure type called 'default' with probability 0 (no
+transmission).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -107,39 +117,39 @@ Names must match <code>type_proba</code>.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">sim_ctdata</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  n_contacts <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>  duration <span class="op">=</span> <span class="fl">30</span>,</span></span>
-<span class="r-in"><span>  incub <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">7</span>,</span></span>
-<span class="r-in"><span>  locations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">0.8</span>, cityB <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  n_exposures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">2</span>, cityB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  infection_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.2</span>, funeral <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  type_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.7</span>, funeral <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  incub <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>  locations_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">0.8</span>, cityB <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  exposures_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.7</span>, funeral <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  exposures_per_loc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">2</span>, cityB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  infection_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.2</span>, funeral <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $linelist</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    contact_id location last_visit_date infected onset_date infection_date</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1          cityA                 <span style="color: #BB0000;">NA</span> TRUE              5              2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 10         cityA                 <span style="color: #BB0000;">NA</span> TRUE             22             20</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1          cityA                 <span style="color: #BB0000;">NA</span> FALSE            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 10         cityA                 <span style="color: #BB0000;">NA</span> TRUE             21             20</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 2          cityA                 <span style="color: #BB0000;">NA</span> FALSE            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 3          cityA                 <span style="color: #BB0000;">NA</span> TRUE              6              1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 3          cityA                 <span style="color: #BB0000;">NA</span> TRUE              9              8</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 4          cityA                 <span style="color: #BB0000;">NA</span> FALSE            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 5          cityA                 <span style="color: #BB0000;">NA</span> TRUE             23             22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 6          cityA                 <span style="color: #BB0000;">NA</span> TRUE             11              5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 6          cityA                 <span style="color: #BB0000;">NA</span> TRUE              6              5</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 7          cityA                 <span style="color: #BB0000;">NA</span> FALSE            <span style="color: #BB0000;">NA</span>             <span style="color: #BB0000;">NA</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 8          cityA                 <span style="color: #BB0000;">NA</span> TRUE              4              2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 9          cityA                 <span style="color: #BB0000;">NA</span> TRUE             35             30</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 8          cityA                 <span style="color: #BB0000;">NA</span> TRUE              3              2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 9          cityA                 <span style="color: #BB0000;">NA</span> TRUE             31             30</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $exposures</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 20 × 3</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    contact_id  date exposure_type</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1              2 funeral      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 1             23 household    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> 1              2 household    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> 1              3 funeral      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> 10            20 household    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> 10            23 funeral      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2              1 funeral      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2              7 household    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 3              1 funeral      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> 2              1 household    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> 2             10 funeral      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> 3              2 household    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> 3              8 funeral      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> 4              9 funeral      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> 4             10 funeral      </span>

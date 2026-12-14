@@ -38,16 +38,16 @@ A tibble.
 ## Examples
 
 ``` r
-x <- sim_ctdata(5)
+x <- sim_ctdata(n_contacts = 5, duration = 10)
 as_tibble(x) # flat: one row per exposure
 #> # A tibble: 5 × 9
 #>   contact_id  date exposure_type infection_proba location last_visit_date
 #>   <chr>      <int> <chr>                   <dbl> <chr>              <dbl>
-#> 1 1              5 default                   0.1 default               NA
-#> 2 2              2 default                   0.1 default               NA
-#> 3 3              5 default                   0.1 default               NA
-#> 4 4              6 default                   0.1 default               NA
-#> 5 5              3 default                   0.1 default               NA
+#> 1 1              5 default                     0 default               NA
+#> 2 2              2 default                     0 default               NA
+#> 3 3              5 default                     0 default               NA
+#> 4 4              6 default                     0 default               NA
+#> 5 5              3 default                     0 default               NA
 #> # ℹ 3 more variables: infected <lgl>, onset_date <dbl>, infection_date <dbl>
 as_tibble(x, by_contact = TRUE) # nested: one row per contact
 #> # A tibble: 5 × 7
@@ -57,6 +57,6 @@ as_tibble(x, by_contact = TRUE) # nested: one row per contact
 #> 2 2          default               NA FALSE            NA             NA
 #> 3 3          default               NA FALSE            NA             NA
 #> 4 4          default               NA FALSE            NA             NA
-#> 5 5          default               NA TRUE              8              3
+#> 5 5          default               NA FALSE            NA             NA
 #> # ℹ 1 more variable: exposures <list>
 ```
