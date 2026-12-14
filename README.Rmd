@@ -20,6 +20,11 @@ knitr::opts_chunk$set(
 )
 ```
 
+[![R-CMD-check](https://github.com/thibautjombart/ctscore/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thibautjombart/ctscore/actions/workflows/R-CMD-check.yaml)
+
+[![Coverage
+Status](https://codecov.io/gh/thibautjombart/ctscore/branch/main/graph/badge.svg?token=)](https://app.codecov.io/github/thibautjombart/ctscore?branch=main)
+
 
 ## Getting started
 
