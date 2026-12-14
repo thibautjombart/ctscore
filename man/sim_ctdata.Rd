@@ -5,32 +5,42 @@
 \title{Simulate contact tracing data}
 \usage{
 sim_ctdata(
-  n_contacts = 100,
-  duration = 30,
-  incub = 1:7,
-  locations = list(default = 1),
-  n_exposures = list(default = 1),
-  infection_proba = list(default = 0.1),
-  type_proba = NULL
+  n_contacts,
+  duration,
+  incub = 1,
+  locations_freq = list(default = 1),
+  exposures_freq = list(default = 1),
+  exposures_per_loc = list(default = 1),
+  infection_proba = list(default = 0)
 )
 }
 \arguments{
-\item{n_contacts}{Number of contacts to simulate.}
+\item{n_contacts}{An \code{integer} indicating the number of contacts to simulate.
+No default.}
 
-\item{duration}{Length of the exposure period (days).}
+\item{duration}{An \code{integer} indicating the length of the simulated time
+window in days. No default.}
 
-\item{incub}{Integer vector of incubation periods (days), sampled with replacement.}
+\item{incub}{An \code{integer} vector of incubation periods (days), sampled with
+replacement. Defaults to 1, i.e. all incubations are 1 day.}
 
-\item{locations}{Named list giving the probability of each location being assigned to a contact.
-Names must match \code{n_exposures}.}
+\item{locations_freq}{Named list giving the relative frequency of each
+location among simulated contacts. Defaults to a single location called
+'default'.}
 
-\item{n_exposures}{Named list giving the number of exposures per contact for each location.
-Names must match \code{locations}.}
+\item{exposures_freq}{Named list giving the relative frequency of each type
+of exposure. Defaults to a single type of exposure called 'default'.}
 
-\item{infection_proba}{Named list giving the probability of infection for each exposure type.
-Names must match \code{type_proba}.}
+\item{exposures_per_loc}{Named list giving the number of exposures per
+contact for each location. An \code{integer} vector can be specified per
+location, in which case numbers are sampled with replacement for each
+contact. The names of the list must match the names of \code{locations_freq}.
+Defaults to the location 'default' having a single exposure per contact.}
 
-\item{type_proba}{Named list giving the relative probability of each exposure type. Names must match \code{infection_proba}. Defaults to uniform.}
+\item{infection_proba}{Named list giving the probability of infection for
+each exposure type. Names must match the names of \code{exposures_freq}.
+Defaults to a single exposure type called 'default' with probability 0 (no
+transmission).}
 }
 \value{
 A \code{ctdata} object.
@@ -44,11 +54,11 @@ contacts develop symptoms after an incubation period.
 x <- sim_ctdata(
   n_contacts = 10,
   duration = 30,
-  incub = 1:7,
-  locations = list(cityA = 0.8, cityB = 0.2),
-  n_exposures = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
-  infection_proba = list(household = 0.2, funeral = 0.4),
-  type_proba = list(household = 0.7, funeral = 0.3)
+  incub = 1,
+  locations_freq = list(cityA = 0.8, cityB = 0.2),
+  exposures_freq = list(household = 0.7, funeral = 0.3),
+  exposures_per_loc = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
+  infection_proba = list(household = 0.2, funeral = 0.4)
 )
 head(x)
 class(x)
