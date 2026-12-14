@@ -1,7 +1,3 @@
-is_eligible <- function(t, opens, closes, detection_date) {
-  t >= opens & t <= closes & is.na(detection_date)
-}
-
 #' Random follow-up strategy for `sim_followup()` (internal)
 #'
 #' On each simulated day, a proportion `coverage` of the contacts currently
@@ -34,13 +30,13 @@ is_eligible <- function(t, opens, closes, detection_date) {
 #'
 #' @return `x` with the following additional columns in the `$linelist`
 #'   component:
-#' 
+#'
 #'  - `last_visit_date` the last day the contact was visited
 #'  - `detection_date` the day the contact was detected as symptomatic
 #'  - `ever_visited` a logical indicating whether the contact was ever visited
-#'  - `detected` a logical indicating whether the contact was ever detected as 
+#'  - `detected` a logical indicating whether the contact was ever detected as
 #'    symptomatic
-#'    
+#'
 #' @seealso [sim_ctdata()] and [sim_followup()] to simulate contact tracing data
 #'   and follow-up strategies
 #'
