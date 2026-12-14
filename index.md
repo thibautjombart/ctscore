@@ -1,5 +1,10 @@
 # ctscore: Contact Tracing Scoring System
 
+[![R-CMD-check](https://github.com/thibautjombart/ctscore/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/thibautjombart/ctscore/actions/workflows/R-CMD-check.yaml)
+
+[![Coverage
+Status](https://codecov.io/gh/thibautjombart/ctscore/branch/main/graph/badge.svg?token=)](https://app.codecov.io/github/thibautjombart/ctscore?branch=main)
+
 ## Getting started
 
 To install the package from github:
@@ -23,7 +28,6 @@ you would read your own data from csv or xlsx files.
 
 library(ctscore)
 library(rio)
-#> Some optional R packages were not installed and therefore some file formats are not supported. Check file support with show_unsupported_formats()
 library(tibble)
 library(dplyr)
 #> 
@@ -35,8 +39,6 @@ library(dplyr)
 #> 
 #>     intersect, setdiff, setequal, union
 library(ggplot2)
-#> Need help getting started? Try the R Graphics Cookbook:
-#> https://r-graphics.org
 
 ## use the path to your own file in practice
 
@@ -191,12 +193,12 @@ exposures can be calculated using
 
 p_inf <- p_infected(x)
 p_inf
-#>      1     10     11     12     13     14     15     16     17     18     19      2 
-#> 0.9000 0.9360 0.2000 0.9000 0.9920 0.9200 0.9000 0.2000 0.9000 0.3600 0.2000 0.2000 
-#>     20     21     22     23     24     25     26     27     28     29      3     30 
-#> 0.3600 0.9360 0.2000 0.9000 0.2000 0.9360 0.2000 0.2000 0.9000 0.9000 0.2000 0.9488 
-#>      4      5      6      7      8      9 
-#> 0.9000 0.2000 0.9000 0.9000 0.9000 0.4880
+#>      1     10     11     12     13     14     15     16     17     18     19 
+#> 0.9000 0.9360 0.2000 0.9000 0.9920 0.9200 0.9000 0.2000 0.9000 0.3600 0.2000 
+#>      2     20     21     22     23     24     25     26     27     28     29 
+#> 0.2000 0.3600 0.9360 0.2000 0.9000 0.2000 0.9360 0.2000 0.2000 0.9000 0.9000 
+#>      3     30      4      5      6      7      8      9 
+#> 0.2000 0.9488 0.9000 0.2000 0.9000 0.9000 0.9000 0.4880
 ```
 
 This information can be used, for instance, for informing post-exposure
