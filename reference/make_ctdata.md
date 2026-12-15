@@ -73,18 +73,18 @@ x
 #> # A tibble: 3 × 5
 #>   contact_id location  last_visit_date infected onset_date
 #>   <chr>      <chr>     <date>          <lgl>    <date>    
-#> 1 1          some-town 2026-12-10      NA       NA        
-#> 2 2          some-town 2026-12-13      NA       NA        
+#> 1 1          some-town 2026-12-11      NA       NA        
+#> 2 2          some-town 2026-12-14      NA       NA        
 #> 3 3          some-town NA              NA       NA        
 #> 
 #> $exposures
 #> # A tibble: 4 × 3
 #>   contact_id date       exposure_type
 #>   <chr>      <date>     <chr>        
-#> 1 1          2026-12-08 normal       
-#> 2 1          2026-12-10 funeral      
-#> 3 2          2026-12-12 normal       
-#> 4 3          2026-12-12 normal       
+#> 1 1          2026-12-09 normal       
+#> 2 1          2026-12-11 funeral      
+#> 3 2          2026-12-13 normal       
+#> 4 3          2026-12-13 normal       
 #> 
 #> $risk
 #> # A tibble: 2 × 2
