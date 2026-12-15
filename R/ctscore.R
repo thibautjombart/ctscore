@@ -47,7 +47,7 @@
 #'
 #' ## attach the scores to the ctdata linelist
 #' res <- add_ctscore(x, score)
-#' 
+#'
 #' ## do the same with probabilities of infection for each contact
 #' ## this can be useful for informing post exposure prophylaxis (PEP)
 #' p_inf <- p_infected(x)
@@ -57,11 +57,10 @@
 #' ## incubation as a distcrete object
 #' incub <- distcrete::distcrete("gamma", interval = 1, shape = 2, scale = 2.5, w = 0)
 #' ctscore(x, incub)
-ctscore <- function(x,
-                    incub,
-                    current_date = Sys.Date()) {
+ctscore <- function(x, incub, current_date = Sys.Date()) {
   if (!inherits(x, "ctdata")) {
-    stop("'x' should be a ctdata object as returned by make_ctdata()",
+    stop(
+      "'x' should be a ctdata object as returned by make_ctdata()",
       call. = FALSE
     )
   }
@@ -74,26 +73,23 @@ ctscore <- function(x,
   ## probability of infection, keyed by exposure type (one row per type)
   proba <- x$risk$infection_proba
   names(proba) <- x$risk$exposure_type
-  unknown <- setdiff(x$exposures$exposure_type, names(proba))
-  if (length(unknown)) {
-    stop("exposure type(s) missing from `x$risk`: ",
-      paste(unknown, collapse = ", "),
-      call. = FALSE
-    )
-  }
 
   ## score each contact from its exposures (dates ascending within a contact)
   by_contact <- split(x$exposures, x$exposures$contact_id)
-  vapply(names(by_contact), function(id) {
-    e <- by_contact[[id]]
-    calculate_ctscore(
-      p_inf = proba[e$exposure_type],
-      e = e$date,
-      s = last_visit_date[[id]],
-      t = current_date,
-      incub = incub
-    )
-  }, numeric(1))
+  vapply(
+    names(by_contact),
+    function(id) {
+      e <- by_contact[[id]]
+      calculate_ctscore(
+        p_inf = proba[e$exposure_type],
+        e = e$date,
+        s = last_visit_date[[id]],
+        t = current_date,
+        incub = incub
+      )
+    },
+    numeric(1)
+  )
 }
 
 

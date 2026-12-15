@@ -101,7 +101,7 @@ test_that(
       location = c("town", "town", "village")
     )
 
-    msg <- "Names of infection_proba must be identical to the types in the ctdata object"
+    msg <- "Exposure types missing from `infection_proba`: normal, funeral"
     expect_error(
       process_infection_proba(list("1" = 0.5, "3" = 0.8), x),
       msg

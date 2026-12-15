@@ -12,7 +12,6 @@
 NULL
 
 
-
 #' Coerce contact identifiers to character.
 #' @noRd
 #'
@@ -67,8 +66,18 @@ process_infection_proba <- function(proba, x) {
   if (!is.list(proba)) {
     stop("`infection_proba` must be a named list.", call. = FALSE)
   }
-  if (!identical(sort(names(proba)), sort(unique(x$exposure_type)))) {
-    stop("Names of infection_proba must be identical to the types in the ctdata object",
+  types <- unique(x$exposure_type)
+  missing <- setdiff(types, names(proba))
+  if (length(missing)) {
+    stop(
+      "Exposure types missing from `infection_proba`: ",
+      paste(missing, collapse = ", "),
+      call. = FALSE
+    )
+  }
+  if (!identical(sort(names(proba)), sort(types))) {
+    stop(
+      "Names of infection_proba must be identical to the types in the ctdata object",
       call. = FALSE
     )
   }
@@ -76,7 +85,8 @@ process_infection_proba <- function(proba, x) {
     stop("All elements of infection_proba must be numeric", call. = FALSE)
   }
   if (!all(vapply(proba, function(y) all(y >= 0 & y <= 1), logical(1)))) {
-    stop("All elements of infection_proba must be probabilities (between 0 and 1)",
+    stop(
+      "All elements of infection_proba must be probabilities (between 0 and 1)",
       call. = FALSE
     )
   }
@@ -125,13 +135,15 @@ process_onset_infected <- function(linelist) {
 #' @noRd
 process_exposures <- function(exposures) {
   if (!is.data.frame(exposures)) {
-    stop("`exposures` must be a data frame.",
-      call. = FALSE
-    )
+    stop("`exposures` must be a data frame.", call. = FALSE)
   }
-  missing_cols <- setdiff(c("contact_id", "date", "exposure_type"), names(exposures))
+  missing_cols <- setdiff(
+    c("contact_id", "date", "exposure_type"),
+    names(exposures)
+  )
   if (length(missing_cols)) {
-    stop("`exposures` is missing required column(s): ",
+    stop(
+      "`exposures` is missing required column(s): ",
       paste(missing_cols, collapse = ", "),
       call. = FALSE
     )
@@ -168,13 +180,15 @@ process_linelist <- function(linelist, exposures) {
     linelist <- tibble::as_tibble(linelist)
     linelist$contact_id <- process_contact_id(linelist$contact_id)
     if (anyDuplicated(linelist$contact_id)) {
-      stop("`linelist` must have one row per contact (duplicated contact_id).",
+      stop(
+        "`linelist` must have one row per contact (duplicated contact_id).",
         call. = FALSE
       )
     }
     missing_ids <- setdiff(ids, linelist$contact_id)
     if (length(missing_ids)) {
-      stop("`linelist` is missing contact(s) present in `exposures`: ",
+      stop(
+        "`linelist` is missing contact(s) present in `exposures`: ",
         paste(missing_ids, collapse = ", "),
         call. = FALSE
       )
@@ -183,12 +197,23 @@ process_linelist <- function(linelist, exposures) {
 
   ## ensure the recognised individual columns exist (fill NA), then coerce
   na_day <- if (inherits(exposures$date, "Date")) as.Date(NA) else NA_real_
-  if (!"location" %in% names(linelist)) linelist$location <- NA_character_
-  if (!"last_visit_date" %in% names(linelist)) linelist$last_visit_date <- na_day
-  if (!"infected" %in% names(linelist)) linelist$infected <- NA
-  if (!"onset_date" %in% names(linelist)) linelist$onset_date <- na_day
+  if (!"location" %in% names(linelist)) {
+    linelist$location <- NA_character_
+  }
+  if (!"last_visit_date" %in% names(linelist)) {
+    linelist$last_visit_date <- na_day
+  }
+  if (!"infected" %in% names(linelist)) {
+    linelist$infected <- NA
+  }
+  if (!"onset_date" %in% names(linelist)) {
+    linelist$onset_date <- na_day
+  }
   linelist$location <- process_location(linelist$location)
-  linelist$last_visit_date <- process_date(linelist$last_visit_date, na_ok = TRUE)
+  linelist$last_visit_date <- process_date(
+    linelist$last_visit_date,
+    na_ok = TRUE
+  )
   linelist$infected <- process_infected(linelist$infected)
   linelist$onset_date <- process_date(linelist$onset_date, na_ok = TRUE)
 
@@ -196,7 +221,13 @@ process_linelist <- function(linelist, exposures) {
   linelist <- process_onset_infected(linelist)
 
   ## stable column order: recognised columns first, then any extras
-  recognised <- c("contact_id", "location", "last_visit_date", "infected", "onset_date")
+  recognised <- c(
+    "contact_id",
+    "location",
+    "last_visit_date",
+    "infected",
+    "onset_date"
+  )
   linelist <- linelist[c(recognised, setdiff(names(linelist), recognised))]
 
   dplyr::arrange(linelist, contact_id)

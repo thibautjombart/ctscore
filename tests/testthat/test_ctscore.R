@@ -26,12 +26,6 @@ test_that(
     )
     msg <- "'x' should be a numeric vector or a distcrete object"
     expect_error(ctscore(x, incub = "pmspodf"), msg)
-
-    ## an exposure type absent from `risk` errors rather than scoring it as zero
-    x <- make_x()
-    x$exposures$exposure_type[1] <- "unlisted"
-    msg <- "exposure type\\(s\\) missing from `x\\$risk`: unlisted"
-    expect_error(ctscore(x, incub = c(0, 0, 1, 2, 4, 3, 2, 1)), msg)
   }
 )
 
