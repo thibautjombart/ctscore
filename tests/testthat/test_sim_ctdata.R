@@ -34,18 +34,21 @@ expect_mean <- function(x, mu, sigma2, z = 5) {
 }
 
 
-
 ##########################
 ## Input validation:
 ##########################
 
 test_that("sim_ctdata rejects invalid inputs", {
   ## naming conventions
-  expect_error(sim_ctdata(infection_proba = list(0.1, b = 0.2)), "named lists")
+  expect_error(
+    sim_ctdata(10, 10, infection_proba = list(0.1, b = 0.2)),
+    "named lists for `infection_proba`"
+  )
 
   expect_error(
     sim_ctdata(
-      10, 20,
+      10,
+      20,
       locations = list(A = 1),
       exposures_per_loc = list(A = 1, B = 1)
     ),
@@ -61,11 +64,19 @@ test_that("sim_ctdata rejects invalid inputs", {
   )
 
   ## values must be in range
-  expect_error(sim_ctdata(10, 10, infection_proba = list(default = 1.5)), "\\[0, 1\\]")
+  expect_error(sim_ctdata(0, 10), "`n_contacts` must")
+  expect_error(sim_ctdata(10, 0), "`duration` must")
 
-  expect_error(sim_ctdata(10, 10, exposures_per_loc = list(default = 20)), "between 1 and")
+  expect_error(
+    sim_ctdata(10, 10, infection_proba = list(default = 1.5)),
+    "\\[0, 1\\]"
+  )
+
+  expect_error(
+    sim_ctdata(10, 10, exposures_per_loc = list(default = 20)),
+    "between 1 and"
+  )
 })
-
 
 
 ##########################
@@ -141,9 +152,10 @@ test_that("infection_proba are respected", {
   ## one exposure per contact -> P(infected) is exactly that type's probability
   sim <- sim_ctdata(
     n_contacts = 1000,
-    duration = 25,incub = 1,
+    duration = 25,
+    incub = 1,
     exposures_per_loc = list(default = 1),
-    infection_proba = p, 
+    infection_proba = p,
     exposures_freq = list(low = 0.5, high = 0.5)
   )
   flat <- as_tibble(sim)
@@ -192,13 +204,11 @@ test_that("sim_ctdata returns a ctdata usable by ctscore", {
   ## check class and required columns
   expect_s3_class(sim, "ctdata")
   expect_identical(names(sim$risk), c("exposure_type", "infection_proba"))
-  expect_true(all(c("infected", "infection_date", "onset_date") %in% names(sim$linelist)))
+  expect_true(all(
+    c("infected", "infection_date", "onset_date") %in% names(sim$linelist)
+  ))
 
-
-  sc <- ctscore(sim,
-    incub = c(1, 2, 3, 4, 5, 6, 7),
-    current_date = 31
-  )
+  sc <- ctscore(sim, incub = c(1, 2, 3, 4, 5, 6, 7), current_date = 31)
   expect_length(sc, n_contacts)
   expect_true(all(sc >= 0 & sc <= 1))
 })
