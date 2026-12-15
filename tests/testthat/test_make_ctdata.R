@@ -4,6 +4,11 @@ test_that("make_ctdata() issues correct errors", {
   ## exposures missing a required column
   expect_error(make_ctdata(exp[c("contact_id", "date")]), "missing required column")
 
+  expect_error(
+    make_ctdata(exp, infection_proba = list()),
+    "Exposure types missing from `infection_proba`: normal"
+  )
+
   ## linelist missing a contact present in exposures
   expect_error(
     make_ctdata(exp,
