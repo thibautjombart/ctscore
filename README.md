@@ -407,10 +407,10 @@ sim <- sim_ctdata(
   n_contacts = 20,
   duration = 30,
   incub = incub$r(100),
-  locations = list(cityA = 0.7, cityB = 0.3),
-  n_exposures = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
+  locations_freq = list(cityA = 0.7, cityB = 0.3),
+  exposures_per_loc = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
   infection_proba = list(household = 0.2, funeral = 0.4),
-  type_proba = list(household = 0.7, funeral = 0.3)
+  exposures_freq = list(household = 0.7, funeral = 0.3)
 )
 sim
 #> <ctdata>: 20 contact(s), 55 exposure(s), 2 exposure type(s)
@@ -464,21 +464,22 @@ sim
 #> 2 household                 0.2
 ```
 
-`last_visit_date` is empty as we have not yet simulated a follow-up
-strategy. We can simulate a follow-up strategy using the
-`sim_followup()` function.
+### Simulating follow-up
+
+Each day, `sim_followup()` uses `coverage` to draw the number of visits.
+The default strategy picks those contacts at random from everyone
+eligible.
 
 ``` r
 f <- sim |>
   sim_followup(
-    time = 30,
     delay = 5,
     duration = incub$q(0.99),
     coverage = 0.2,
     strategy = "random"
   )
 f |> as_tibble(by_contact = TRUE)
-#> # A tibble: 20 × 8
+#> # A tibble: 20 × 10
 #>    contact_id location last_visit_date infected onset_date infection_date
 #>    <chr>      <chr>              <dbl> <lgl>         <dbl>          <dbl>
 #>  1 1          cityB                 40 FALSE            NA             NA
@@ -501,7 +502,8 @@ f |> as_tibble(by_contact = TRUE)
 #> 18 7          cityA                 45 FALSE            NA             NA
 #> 19 8          cityB                 NA TRUE             16             14
 #> 20 9          cityA                 26 FALSE            NA             NA
-#> # ℹ 2 more variables: detection_date <dbl>, exposures <list>
+#> # ℹ 4 more variables: detection_date <dbl>, ever_visited <lgl>, detected <lgl>,
+#> #   exposures <list>
 ```
 
 ``` r
@@ -510,3 +512,19 @@ plot(f) +
 ```
 
 <img src="man/figures/README-unnamed-chunk-17-1.png" alt="" width="100%" />
+
+To visit the highest-scoring contacts first, set `strategy = "ctscore"`
+and pass the incubation distribution as `incub`. Each day, scores use
+exposures up to that day and the last visit without symptoms. Ties are
+broken at random.
+
+``` r
+scored <- sim |>
+  sim_followup(
+    delay = 5,
+    duration = incub$q(0.99),
+    coverage = 0.2,
+    strategy = "ctscore",
+    incub = incub
+  )
+```
