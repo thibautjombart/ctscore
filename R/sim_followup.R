@@ -6,17 +6,14 @@
 #' follow-up time and the probability of being followed up. The function returns
 #' a modified `ctdata` object with the simulated follow-up data added.
 #'
-#' @author Thibaut Jombart
-#'
+#' @author Thibaut Jombart, Cyril Geismar
 #' @export
+#' @importFrom stats rbinom
 #'
 #' @seealso [make_ctdata()] to create contact tracing data from existing data,
 #' or [sim_ctdata()] to simulate them
 #'
 #' @param x a `ctdata` object
-#'
-#' @param coverage the expected proportion of contacts visited at any time step; defaults
-#'   to 0 - no follow-up
 #'
 #' @param delay an `integer` the minimum delay for follow-up to start, after the
 #'   first exposure of the concerned contact; defaults to 1 - visit can start
@@ -26,13 +23,30 @@
 #'   exposure a contact should be followed for; usually determined according to
 #'   the incubation time distribution; defaults to 21 days
 #'
+#' @param coverage the expected proportion of contacts visited at any time step; defaults
+#'   to 0 - no follow-up
+#'
+#' @param incub Incubation period distribution for `strategy = "ctscore"`.
+#'   Supply probabilities for days 0, 1, 2, ... or a `distcrete` object,
+#'   as in [ctscore()]. The random strategy ignores this argument.
+#'
 #' @param strategy a `character` indicating the follow-up strategy to use in the
 #'   simulations; currently available values are: "random"; see details section
 #'   for more information
 #'
-#' @return `x` with columns `last_visit_date` and `detection_date` updated according to the follow-up strategy.
+#' @return `x` with four columns updated in `linelist`:
+#' - `last_visit_date` records the most recent visit without symptoms.
+#' - `detection_date` records the first visit with symptoms.
+#' - `ever_visited` indicates whether the contact received any visit.
+#' - `detected` indicates whether symptoms were detected.
 #'
 #' @details
+#' Each contact is eligible from the first exposure plus `delay` through
+#' the last exposure plus `duration`, inclusive. Each day the number of visits
+#' is drawn from a binomial distribution with the number of eligible contacts
+#' and probability `coverage`. A visit on or after symptom onset records
+#' a detection and ends follow-up for that contact.
+#'
 #' Available follow-up strategies (`strategy` argument) include:
 #'
 #' - "random": individuals are visited at random every day of the simulation
@@ -56,7 +70,7 @@
 #'   exposures_freq = list(low = 0.9, high = 0.1),
 #'   infection_proba = list(low = 0.2, high = 0.95)
 #'   ) |>
-#'   sim_followup(coverage = 0.2, delay = 7, strategy = "random") |>
+#'   sim_followup(delay = 7, coverage = 0.2, strategy = "random") |>
 #'   plot()
 #'
 sim_followup <- function(
@@ -66,37 +80,100 @@ sim_followup <- function(
   coverage = 0,
   strategy = c(
     "random",
-    "geo_random",
-    "ctscore",
-    "geo_ctscore"
-  )
+    "ctscore"
+    # "geo_random",
+    # "geo_ctscore"
+  ),
+  incub = NULL
 ) {
-  # Check inputs
   if (!inherits(x, "ctdata")) {
     stop("x must be a ctdata object")
   }
   delay <- process_duration(delay, "delay", strictly_positive = TRUE)
   duration <- process_duration(duration, "duration", strictly_positive = TRUE)
   coverage <- process_proportion(coverage, "coverage")
+  strategy <- match.arg(strategy)
+
+  if (strategy == "ctscore" && is.null(incub)) {
+    stop('`incub` is required for strategy = "ctscore"', call. = FALSE)
+  }
 
   ## Run the simulation in integer days.
   dates <- x$exposures$date
   x$exposures$date <- as.integer(dates)
 
-  ## get the corresponding internal sub-routine, named _followup_<strategy>
-  f_strategy <- get(paste0("_followup_", strategy))
-  out <- f_strategy(
-    x,
-    delay = delay,
-    duration = duration,
-    coverage = coverage
-  )
+  ## 1. Define follow-up windows
+  ct <- x$exposures |>
+    dplyr::group_by(contact_id) |>
+    dplyr::summarise(
+      opens = min(date) + .env$delay,
+      closes = max(date) + .env$duration,
+      last_visit_date = NA_real_,
+      detection_date = NA_real_
+    ) |>
+    dplyr::left_join(
+      dplyr::select(x$linelist, contact_id, onset_date),
+      by = "contact_id"
+    )
 
-  out$exposures$date <- dates
-  if (inherits(dates, "Date")) {
-    out$linelist$last_visit_date <- as.Date(out$linelist$last_visit_date)
-    out$linelist$detection_date <- as.Date(out$linelist$detection_date)
+  ## 2. Loop over each day
+  for (t in seq.int(min(ct$opens), max(ct$closes))) {
+    ## 3. Identify eligible contacts
+    eligible <- ct |>
+      dplyr::filter(is_eligible(.env$t, opens, closes, detection_date)) |>
+      dplyr::select(contact_id, last_visit_date)
+    if (nrow(eligible) == 0L) {
+      next
+    }
+
+    ## 4. Determine how many contacts to visit
+    n_visited <- rbinom(1L, nrow(eligible), coverage)
+    if (n_visited == 0L) {
+      next
+    }
+
+    ## 5. Ask the strategy which contacts to visit
+    ## @thibautjombart: I am using switch() here because ctscore requires additional arguments.
+    visit_ids <- switch(
+      strategy,
+      random = `_followup_random`(eligible, n_visited),
+      ctscore = `_followup_ctscore`(eligible, n_visited, x, t, incub)
+    )
+
+    ## 6. Update visits and detections
+    ct <- ct |>
+      dplyr::mutate(
+        visited = contact_id %in% visit_ids,
+        symptomatic = !is.na(onset_date) & onset_date <= t,
+        detection_date = dplyr::if_else(
+          visited & symptomatic,
+          t,
+          detection_date
+        ),
+        last_visit_date = dplyr::if_else(
+          visited & !symptomatic,
+          t,
+          last_visit_date
+        )
+      )
   }
 
-  return(out)
+  ## 7. Write results back in the original linelist order
+  x$linelist <- x$linelist |>
+    dplyr::mutate(last_visit_date = NA_real_, detection_date = NA_real_) |>
+    dplyr::rows_update(
+      dplyr::select(ct, contact_id, last_visit_date, detection_date),
+      by = "contact_id"
+    ) |>
+    dplyr::mutate(
+      ever_visited = !is.na(last_visit_date) | !is.na(detection_date),
+      detected = !is.na(detection_date)
+    )
+
+  x$exposures$date <- dates
+  if (inherits(dates, "Date")) {
+    x$linelist$last_visit_date <- as.Date(x$linelist$last_visit_date)
+    x$linelist$detection_date <- as.Date(x$linelist$detection_date)
+  }
+  x
 }
