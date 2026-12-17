@@ -51,8 +51,8 @@
 #'
 #' @examples
 #' sim_ctdata(
-#'   n_contacts = 50, 
-#'   duration = 30, 
+#'   n_contacts = 50,
+#'   duration = 30,
 #'   exposures_freq = list(low = 0.9, high = 0.1),
 #'   infection_proba = list(low = 0.2, high = 0.95)
 #'   ) |>
@@ -79,6 +79,10 @@ sim_followup <- function(
   duration <- process_duration(duration, "duration", strictly_positive = TRUE)
   coverage <- process_proportion(coverage, "coverage")
 
+  ## Run the simulation in integer days.
+  dates <- x$exposures$date
+  x$exposures$date <- as.integer(dates)
+
   ## get the corresponding internal sub-routine, named _followup_<strategy>
   f_strategy <- get(paste0("_followup_", strategy))
   out <- f_strategy(
@@ -87,6 +91,12 @@ sim_followup <- function(
     duration = duration,
     coverage = coverage
   )
+
+  out$exposures$date <- dates
+  if (inherits(dates, "Date")) {
+    out$linelist$last_visit_date <- as.Date(out$linelist$last_visit_date)
+    out$linelist$detection_date <- as.Date(out$linelist$detection_date)
+  }
 
   return(out)
 }
