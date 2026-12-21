@@ -1,26 +1,40 @@
 #' Select contacts with the highest scores for one day of follow-up
 #'
 #' @author Cyril Geismar
-#' @inheritParams sim_followup
 #' @param eligible A table of eligible contacts and their last visit dates.
 #' @param n_visited Number of contacts to visit today.
+#' @param x A `ctdata` object.
 #' @param t Current simulation day.
-#' @return A vector of contact IDs, with ties broken at random.
+#' @param incub Incubation period distribution.
+#' Supply probabilities for days 0, 1, 2, ... or a `distcrete` object,
+#' as in [ctscore()].
+#' @return A vector of contact IDs to followup.
 #' @noRd
 `_followup_ctscore` <- function(eligible, n_visited, x, t, incub) {
-  ## Score only eligible contacts using exposures known today.
-  x$linelist <- eligible
-  x$exposures <- x$exposures |>
-    dplyr::filter(date <= .env$t) |>
-    dplyr::semi_join(eligible, by = "contact_id")
+  ## Exposures that have occurred by day t
+  known_exposures <- dplyr::filter(x$exposures, date <= .env$t)
 
-  x <- x |>
-    ctscore(incub = incub, current_date = t) |>
-    add_ctscore(x = x, score = _)
+  ## Restrict data to eligible contacts
+  x$linelist <- eligible
+  x$exposures <- dplyr::semi_join(
+    known_exposures,
+    eligible,
+    by = "contact_id"
+  )
+
+  ## Calculate and attach scores
+  scores <- ctscore(x, incub = incub, current_date = t)
+  x <- add_ctscore(x, score = scores)
 
   ## Visit the highest scores first, breaking ties at random.
-  x$linelist |>
-    dplyr::arrange(dplyr::desc(score), sample.int(dplyr::n())) |>
-    dplyr::slice_head(n = n_visited) |>
-    dplyr::pull(contact_id)
+  tie_breaker <- sample.int(nrow(x$linelist))
+  ranked <- dplyr::arrange(
+    x$linelist,
+    dplyr::desc(score),
+    .env$tie_breaker
+  )
+
+  ## Select contacts to visit
+  visited <- dplyr::slice_head(ranked, n = n_visited)
+  visited$contact_id
 }
