@@ -32,9 +32,9 @@ sim_followup(
 
 - delay:
 
-  an `integer` the minimum delay for follow-up to start, after the first
-  exposure of the concerned contact; defaults to 1 - visit can start the
-  day after the first exposure
+  an `integer` indicating the delay before each new follow-up window
+  opens. Defaults to 1 day; i.e. visit can start the day after the first
+  exposure
 
 - duration:
 
@@ -74,11 +74,13 @@ sim_followup(
 
 ## Details
 
-Each contact is eligible from the first exposure plus `delay` through
-the last exposure plus `duration`, inclusive. Each day the number of
-visits is drawn from a binomial distribution with the number of eligible
-contacts and probability `coverage`. A visit on or after symptom onset
-records a detection and ends follow-up for that contact.
+Follow-up starts `delay` days after exposure and ends `duration` days
+after the most recent exposure, inclusive. Re-exposure extends the
+current follow-up window or starts a new one if the previous window has
+expired, applying `delay` again. Each day the number of visits is drawn
+from a binomial distribution with the number of eligible contacts and
+probability `coverage`. A visit on or after symptom onset records a
+detection and ends follow-up for that contact.
 
 Available follow-up strategies (`strategy` argument) include:
 
@@ -88,7 +90,7 @@ Available follow-up strategies (`strategy` argument) include:
 - "random": individuals are visited at random every day of the
   simulation
 
-- "backlog" prioritises eligible contacts with the earliest exposure
+- "backlog": individuals are prioritized by their earliest exposure
   date.
 
 - "geo_random": locations are prioritized at random every day of the

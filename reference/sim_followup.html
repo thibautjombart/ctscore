@@ -71,8 +71,8 @@ The function returns a modified <code>ctdata</code> object with the simulated fo
 
 
 <dt id="arg-delay">delay<a class="anchor" aria-label="anchor" href="#arg-delay"></a></dt>
-<dd><p>an <code>integer</code> the minimum delay for follow-up to start, after the
-first exposure of the concerned contact; defaults to 1 - visit can start
+<dd><p>an <code>integer</code> indicating the delay before each new
+follow-up window opens. Defaults to 1 day; i.e. visit can start
 the day after the first exposure</p></dd>
 
 
@@ -107,15 +107,18 @@ as in <code><a href="ctscore.html">ctscore()</a></code>.</p></dd>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Each contact is eligible from the first exposure plus <code>delay</code> through
-the last exposure plus <code>duration</code>, inclusive. Each day the number of visits
-is drawn from a binomial distribution with the number of eligible contacts
-and probability <code>coverage</code>. A visit on or after symptom onset records
-a detection and ends follow-up for that contact.</p>
+    <p>Follow-up starts <code>delay</code> days after exposure and ends <code>duration</code>
+days after the most recent exposure, inclusive. Re-exposure extends
+the current follow-up window or starts a new one if the previous
+window has expired, applying <code>delay</code> again.
+Each day the number of visits is drawn from a binomial distribution
+with the number of eligible contacts and probability <code>coverage</code>.
+A visit on or after symptom onset records a detection and ends
+follow-up for that contact.</p>
 <p>Available follow-up strategies (<code>strategy</code> argument) include:</p><ul><li><p>"ctscore": individuals are prioritized by highest ctscore every day of the
 simulation</p></li>
 <li><p>"random": individuals are visited at random every day of the simulation</p></li>
-<li><p>"backlog" prioritises eligible contacts with the earliest exposure date.</p></li>
+<li><p>"backlog": individuals are prioritized by their earliest exposure date.</p></li>
 <li><p>"geo_random": locations are prioritized at random every day of the
 simulation; as many contacts as possible are visited in the first chosen
 location, then if capacity remains, in the second, third, etc.</p></li>
