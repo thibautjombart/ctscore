@@ -7,8 +7,7 @@ x <- make_ctdata(
   linelist = data.frame(
     contact_id = c("A", "B", "C"),
     infected = c(TRUE, FALSE, FALSE),
-    onset_date = c(2, NA, NA),
-    last_visit_date = 0
+    onset_date = c(2, NA, NA)
   ),
   infection_proba = list(normal = 0.5)
 )
@@ -51,6 +50,12 @@ test_that("sim_followup() issues correct errors", {
   expect_error(sim_followup(x, coverage = 1.123), msg)
 
   expect_error(sim_followup(x, strategy = "unknown"), "ctscore.*random")
+})
+
+test_that("sim_followup() rejects existing follow-up dates", {
+  x$linelist$last_visit_date[1] <- 1
+
+  expect_error(sim_followup(x, strategy = "random"), "last_visit_date")
 })
 
 test_that("sim_followup() records no visits when coverage is zero", {
