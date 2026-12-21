@@ -124,17 +124,15 @@ x
 
 We can visualise the result:
 ```{r}
-
 ggplot(x$linelist, aes(x = p_infected, y = reorder(contact_id, p_infected))) +
   geom_col() +
-  scale_x_continuous(n.breaks = 10, limits = c(0,1)) + 
+  scale_x_continuous(n.breaks = 10, limits = c(0, 1)) +
   theme_bw() +
   labs(
     x = "Probability of the contact being infected",
     y = "Contact ID",
     title = "Probability of infection"
   )
-
 ```
 
 
@@ -188,7 +186,7 @@ We can use a simple plot to visualise the scores for each contact, which can be 
 xs$linelist |>
   ggplot(aes(x = score, y = reorder(contact_id, score))) +
   geom_col() +
-  scale_x_continuous(n.breaks = 10, limits = c(0,1)) + 
+  scale_x_continuous(n.breaks = 10, limits = c(0, 1)) +
   theme_bw() +
   labs(
     x = "ctscore (probability of detecting symptoms)",
@@ -203,7 +201,7 @@ The argument `by_contact` indicates whether to return one row per contact (TRUE)
 
 ```{r}
 as_tibble(xs) |>
-  slice_max(score, n = 6) %>% 
+  slice_max(score, n = 6) %>%
   knitr::kable()
 ```
 
@@ -212,7 +210,7 @@ exposures, including several funeral exposures, and were last seen 26 days ago (
 
 ```{r}
 as_tibble(xs) |>
-  slice_min(score, n = 4) %>% 
+  slice_min(score, n = 4) %>%
   knitr::kable()
 ```
 
@@ -244,37 +242,36 @@ sim
 ### Simulating follow-up
 
 Each day, `sim_followup()` uses `coverage` to draw the number of visits.
-The default strategy picks those contacts at random from everyone eligible.
+The default strategy picks eligible contacts with the highest ctscores first.
 
 ```{r}
-f <- sim |>
+f_scored <- sim |>
+  sim_followup(
+    delay = 5,
+    duration = incub$q(0.99),
+    coverage = 0.2,
+    incub = incub
+  )
+f_scored |> as_tibble(by_contact = TRUE)
+```
+
+```{r}
+plot(f_scored) +
+  facet_wrap(~location, scales = "free_y")
+```
+
+To select eligible contacts at random, set `strategy = "random"`.
+You can omit the `incub` argument for this strategy.
+
+```{r}
+f_random <- sim |>
   sim_followup(
     delay = 5,
     duration = incub$q(0.99),
     coverage = 0.2,
     strategy = "random"
   )
-f |> as_tibble(by_contact = TRUE)
-```
 
-
-```{r}
-plot(f) +
+plot(f_random) +
   facet_wrap(~location, scales = "free_y")
-```
-
-To visit the highest-scoring contacts first, set `strategy = "ctscore"`
-and pass the incubation distribution as `incub`. Each day, scores use
-exposures up to that day and the last visit without symptoms. Ties are
-broken at random.
-
-```{r}
-scored <- sim |>
-  sim_followup(
-    delay = 5,
-    duration = incub$q(0.99),
-    coverage = 0.2,
-    strategy = "ctscore",
-    incub = incub
-  )
 ```

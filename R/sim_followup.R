@@ -26,13 +26,12 @@
 #' @param coverage the expected proportion of contacts visited at any time step; defaults
 #'   to 0 - no follow-up
 #'
-#' @param incub Incubation period distribution for `strategy = "ctscore"`.
-#'   Supply probabilities for days 0, 1, 2, ... or a `distcrete` object,
-#'   as in [ctscore()]. The random strategy ignores this argument.
-#'
 #' @param strategy a `character` indicating the follow-up strategy to use in the
-#'   simulations; currently available values are: "random"; see details section
-#'   for more information
+#'   simulations. Default is `"ctscore"`. See details section for more information.
+#'
+#' @param incub Incubation period distribution for default `strategy = "ctscore"`.
+#'   Supply probabilities for days 0, 1, 2, ... or a `distcrete` object,
+#'   as in [ctscore()].
 #'
 #' @return `x` with four columns updated in `linelist`:
 #' - `last_visit_date` records the most recent visit without symptoms.
@@ -49,14 +48,14 @@
 #'
 #' Available follow-up strategies (`strategy` argument) include:
 #'
+#' - "ctscore": individuals are prioritized by highest ctscore every day of the
+#'   simulation
+#'
 #' - "random": individuals are visited at random every day of the simulation
 #'
 #' - "geo_random": locations are prioritized at random every day of the
 #'  simulation; as many contacts as possible are visited in the first chosen
 #'  location, then if capacity remains, in the second, third, etc.
-#'
-#' - "ctscore": individuals are prioritized by highest ctscore every day of the
-#'   simulation
 #'
 #' - "geo_ctscore": geographic locations are prioritized according by highest
 #'   ctscore every day of the simulation; as many contacts as possible are
@@ -70,7 +69,7 @@
 #'   exposures_freq = list(low = 0.9, high = 0.1),
 #'   infection_proba = list(low = 0.2, high = 0.95)
 #'   ) |>
-#'   sim_followup(delay = 7, coverage = 0.2, strategy = "random") |>
+#'   sim_followup(delay = 7, coverage = 0.2, incub = c(0, 1)) |>
 #'   plot()
 #'
 sim_followup <- function(
@@ -78,12 +77,7 @@ sim_followup <- function(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c(
-    "random",
-    "ctscore"
-    # "geo_random",
-    # "geo_ctscore"
-  ),
+  strategy = c("ctscore", "random"),
   incub = NULL
 ) {
   if (!inherits(x, "ctdata")) {
@@ -103,25 +97,38 @@ sim_followup <- function(
   x$exposures$date <- as.integer(dates)
 
   ## 1. Define follow-up windows
-  ct <- x$exposures |>
-    dplyr::group_by(contact_id) |>
-    dplyr::summarise(
-      opens = min(date) + .env$delay,
-      closes = max(date) + .env$duration,
-      last_visit_date = NA_real_,
-      detection_date = NA_real_
-    ) |>
-    dplyr::left_join(
-      dplyr::select(x$linelist, contact_id, onset_date),
-      by = "contact_id"
-    )
+  exposures <- dplyr::group_by(x$exposures, contact_id)
+
+  ct <- dplyr::summarise(
+    exposures,
+    first_exposure = min(date),
+    last_exposure = max(date)
+  )
+
+  ct$opens <- ct$first_exposure + delay
+  ct$closes <- ct$last_exposure + duration
+
+  ## Initialise follow-up dates
+  ct$last_visit_date <- NA_real_
+  ct$detection_date <- NA_real_
+
+  ## Retrieve symptom onset dates
+  contacts <- dplyr::select(x$linelist, contact_id, onset_date)
+  ct <- dplyr::left_join(ct, contacts, by = "contact_id")
 
   ## 2. Loop over each day
-  for (t in seq.int(min(ct$opens), max(ct$closes))) {
+  follow_period <- seq.int(min(ct$opens), max(ct$closes))
+
+  for (t in follow_period) {
     ## 3. Identify eligible contacts
-    eligible <- ct |>
-      dplyr::filter(is_eligible(.env$t, opens, closes, detection_date)) |>
-      dplyr::select(contact_id, last_visit_date)
+    eligible_today <- is_eligible(
+      t,
+      ct$opens,
+      ct$closes,
+      ct$detection_date
+    )
+    eligible <- ct[eligible_today, c("contact_id", "last_visit_date")]
+
     if (nrow(eligible) == 0L) {
       next
     }
@@ -133,7 +140,6 @@ sim_followup <- function(
     }
 
     ## 5. Ask the strategy which contacts to visit
-    ## @thibautjombart: I am using switch() here because ctscore requires additional arguments.
     visit_ids <- switch(
       strategy,
       random = `_followup_random`(eligible, n_visited),
@@ -141,34 +147,30 @@ sim_followup <- function(
     )
 
     ## 6. Update visits and detections
-    ct <- ct |>
-      dplyr::mutate(
-        visited = contact_id %in% visit_ids,
-        symptomatic = !is.na(onset_date) & onset_date <= t,
-        detection_date = dplyr::if_else(
-          visited & symptomatic,
-          t,
-          detection_date
-        ),
-        last_visit_date = dplyr::if_else(
-          visited & !symptomatic,
-          t,
-          last_visit_date
-        )
-      )
+    visited <- ct$contact_id %in% visit_ids
+    symptomatic <- !is.na(ct$onset_date) & ct$onset_date <= t
+
+    ## Identify symptomatic and asymptomatic visits
+    symptomatic_visit <- visited & symptomatic
+    asymptomatic_visit <- visited & !symptomatic
+
+    ## Update follow-up dates
+    ct$detection_date[symptomatic_visit] <- t
+    ct$last_visit_date[asymptomatic_visit] <- t
   }
 
   ## 7. Write results back in the original linelist order
-  x$linelist <- x$linelist |>
-    dplyr::mutate(last_visit_date = NA_real_, detection_date = NA_real_) |>
-    dplyr::rows_update(
-      dplyr::select(ct, contact_id, last_visit_date, detection_date),
-      by = "contact_id"
-    ) |>
-    dplyr::mutate(
-      ever_visited = !is.na(last_visit_date) | !is.na(detection_date),
-      detected = !is.na(detection_date)
-    )
+  idx <- match(x$linelist$contact_id, ct$contact_id)
+
+  ## Retrieve follow-up dates
+  last_visit_date <- ct$last_visit_date[idx]
+  detection_date <- ct$detection_date[idx]
+
+  ## Update the linelist
+  x$linelist$last_visit_date <- last_visit_date
+  x$linelist$detection_date <- detection_date
+  x$linelist$ever_visited <- !is.na(last_visit_date) | !is.na(detection_date)
+  x$linelist$detected <- !is.na(detection_date)
 
   x$exposures$date <- dates
   if (inherits(dates, "Date")) {

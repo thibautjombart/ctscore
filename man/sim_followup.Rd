@@ -9,7 +9,7 @@ sim_followup(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c("random", "ctscore"),
+  strategy = c("ctscore", "random"),
   incub = NULL
 )
 }
@@ -28,12 +28,11 @@ the incubation time distribution; defaults to 21 days}
 to 0 - no follow-up}
 
 \item{strategy}{a \code{character} indicating the follow-up strategy to use in the
-simulations; currently available values are: "random"; see details section
-for more information}
+simulations. Default is \code{"ctscore"}. See details section for more information.}
 
-\item{incub}{Incubation period distribution for \code{strategy = "ctscore"}.
+\item{incub}{Incubation period distribution for default \code{strategy = "ctscore"}.
 Supply probabilities for days 0, 1, 2, ... or a \code{distcrete} object,
-as in \code{\link[=ctscore]{ctscore()}}. The random strategy ignores this argument.}
+as in \code{\link[=ctscore]{ctscore()}}.}
 }
 \value{
 \code{x} with four columns updated in \code{linelist}:
@@ -60,12 +59,12 @@ a detection and ends follow-up for that contact.
 
 Available follow-up strategies (\code{strategy} argument) include:
 \itemize{
+\item "ctscore": individuals are prioritized by highest ctscore every day of the
+simulation
 \item "random": individuals are visited at random every day of the simulation
 \item "geo_random": locations are prioritized at random every day of the
 simulation; as many contacts as possible are visited in the first chosen
 location, then if capacity remains, in the second, third, etc.
-\item "ctscore": individuals are prioritized by highest ctscore every day of the
-simulation
 \item "geo_ctscore": geographic locations are prioritized according by highest
 ctscore every day of the simulation; as many contacts as possible are
 visited in the first chosen location, then if capacity remains, in the
@@ -79,7 +78,7 @@ sim_ctdata(
   exposures_freq = list(low = 0.9, high = 0.1),
   infection_proba = list(low = 0.2, high = 0.95)
   ) |>
-  sim_followup(delay = 7, coverage = 0.2, strategy = "random") |>
+  sim_followup(delay = 7, coverage = 0.2, incub = c(0, 1)) |>
   plot()
 
 }

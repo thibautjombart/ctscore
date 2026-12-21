@@ -49,6 +49,8 @@ test_that("sim_followup() issues correct errors", {
 
   msg <- "'coverage' must be <= 1"
   expect_error(sim_followup(x, coverage = 1.123), msg)
+
+  expect_error(sim_followup(x, strategy = "unknown"), "ctscore.*random")
 })
 
 test_that("sim_followup() records no visits when coverage is zero", {
@@ -92,15 +94,22 @@ test_that("sim_followup() preserves calendar dates and integer days", {
   }
 })
 
-test_that("random is the default and only the score strategy needs incub", {
-  set.seed(23)
-  default <- sim_followup(x, duration = 2, coverage = 0.5)
-  set.seed(23)
-  random <- sim_followup(x, duration = 2, coverage = 0.5, strategy = "random")
+test_that("sim_followup() uses ctscore by default", {
+  incub <- c(0, 0.25, 0.5, 0.25)
+  set.seed(2)
+  default <- sim_followup(x, duration = 2, coverage = 0.5, incub = incub)
+  set.seed(2)
+  scored <- sim_followup(
+    x, duration = 2, coverage = 0.5, strategy = "ctscore", incub = incub
+  )
 
-  expect_identical(default, random)
-  expect_error(sim_followup(x, strategy = "unknown"), "random.*ctscore")
+  expect_identical(default, scored)
+})
+
+test_that("only the ctscore strategy requires incub", {
+  expect_error(sim_followup(x), "incub")
   expect_error(sim_followup(x, strategy = "ctscore"), "incub")
+  expect_no_error(sim_followup(x, strategy = "random", coverage = 1))
 })
 
 test_that("both strategies use the same follow-up windows and detection rules", {
