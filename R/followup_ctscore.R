@@ -1,14 +1,15 @@
 #' Select contacts with the highest scores for one day of follow-up
 #'
 #' @author Cyril Geismar
-#' @param eligible A table of eligible contacts and their last visit dates.
+#' @param eligible A table of eligible contacts with `contact_id`, `opens`
+#'   (the first eligible day) and `last_visit_date`.
 #' @param n_visited Number of contacts to visit today.
 #' @param x A `ctdata` object.
 #' @param t Current simulation day.
 #' @param incub Incubation period distribution.
 #' Supply probabilities for days 0, 1, 2, ... or a `distcrete` object,
 #' as in [ctscore()].
-#' @return A vector of contact IDs to followup.
+#' @return A vector of contact IDs to visit.
 #' @noRd
 `_followup_ctscore` <- function(eligible, n_visited, x, t, incub) {
   ## Exposures that have occurred by day t
