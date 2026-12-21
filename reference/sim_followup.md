@@ -19,7 +19,7 @@ sim_followup(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c("ctscore", "random"),
+  strategy = c("ctscore", "random", "backlog"),
   incub = NULL
 )
 ```
@@ -87,6 +87,9 @@ Available follow-up strategies (`strategy` argument) include:
 
 - "random": individuals are visited at random every day of the
   simulation
+
+- "backlog" prioritises eligible contacts with the earliest exposure
+  date.
 
 - "geo_random": locations are prioritized at random every day of the
   simulation; as many contacts as possible are visited in the first

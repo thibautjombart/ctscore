@@ -57,7 +57,7 @@ The function returns a modified <code>ctdata</code> object with the simulated fo
 <span>  delay <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  duration <span class="op">=</span> <span class="fl">21</span>,</span>
 <span>  coverage <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ctscore"</span>, <span class="st">"random"</span><span class="op">)</span>,</span>
+<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ctscore"</span>, <span class="st">"random"</span>, <span class="st">"backlog"</span><span class="op">)</span>,</span>
 <span>  incub <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -115,6 +115,7 @@ a detection and ends follow-up for that contact.</p>
 <p>Available follow-up strategies (<code>strategy</code> argument) include:</p><ul><li><p>"ctscore": individuals are prioritized by highest ctscore every day of the
 simulation</p></li>
 <li><p>"random": individuals are visited at random every day of the simulation</p></li>
+<li><p>"backlog" prioritises eligible contacts with the earliest exposure date.</p></li>
 <li><p>"geo_random": locations are prioritized at random every day of the
 simulation; as many contacts as possible are visited in the first chosen
 location, then if capacity remains, in the second, third, etc.</p></li>
