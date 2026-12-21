@@ -138,3 +138,25 @@ test_that("all strategies use the same follow-up windows and detection rules", {
     expect_identical(y$linelist$detected, c(FALSE, FALSE, TRUE))
   }
 })
+
+test_that("repeated exposures extend or restart follow-up", {
+  x <- make_ctdata(
+    exposures = data.frame(
+      contact_id = c("A", "B", "B", "C", "C", "D", "D", "E", "E"),
+      date = c(1, 1, 10, 1, 22, 1, 40, 1, 40),
+      exposure_type = "default"
+    ),
+    linelist = data.frame(
+      contact_id = LETTERS[1:5],
+      infected = c(FALSE, FALSE, TRUE, TRUE, TRUE),
+      onset_date = c(NA, NA, 23, 23, 2)
+    )
+  )
+
+  y <- sim_followup(x, coverage = 1, strategy = "random")
+
+  ## C is re-exposed on the closing day. D develops symptoms in the gap
+  ## and is detected when follow-up resumes. E was already detected.
+  expect_equal(y$linelist$last_visit_date, c(22, 31, 22, 22, NA))
+  expect_equal(y$linelist$detection_date, c(NA, NA, 23, 41, 2))
+})
