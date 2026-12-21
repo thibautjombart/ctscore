@@ -16,8 +16,8 @@
 #'
 #' @param x a `ctdata` object
 #'
-#' @param delay an `integer` the minimum delay for follow-up to start, after the
-#'   first exposure of the concerned contact; defaults to 1 - visit can start
+#' @param delay an `integer` indicating the delay before each new
+#'   follow-up window opens. Defaults to 1 day; i.e. visit can start
 #'   the day after the first exposure
 #'
 #' @param duration an `integer` indicating the number of days after the last
@@ -41,11 +41,14 @@
 #' - `detected` indicates whether symptoms were detected.
 #'
 #' @details
-#' Each contact is eligible from the first exposure plus `delay` through
-#' the last exposure plus `duration`, inclusive. Each day the number of visits
-#' is drawn from a binomial distribution with the number of eligible contacts
-#' and probability `coverage`. A visit on or after symptom onset records
-#' a detection and ends follow-up for that contact.
+#' Follow-up starts `delay` days after exposure and ends `duration`
+#' days after the most recent exposure, inclusive. Re-exposure extends
+#' the current follow-up window or starts a new one if the previous
+#' window has expired, applying `delay` again.
+#' Each day the number of visits is drawn from a binomial distribution
+#' with the number of eligible contacts and probability `coverage`.
+#' A visit on or after symptom onset records a detection and ends
+#' follow-up for that contact.
 #'
 #' Available follow-up strategies (`strategy` argument) include:
 #'
@@ -54,7 +57,7 @@
 #'
 #' - "random": individuals are visited at random every day of the simulation
 #'
-#' - "backlog" prioritises eligible contacts with the earliest exposure date.
+#' - "backlog": individuals are prioritized by their earliest exposure date.
 #'
 #' - "geo_random": locations are prioritized at random every day of the
 #'  simulation; as many contacts as possible are visited in the first chosen
@@ -104,17 +107,12 @@ sim_followup <- function(
   dates <- x$exposures$date
   x$exposures$date <- as.integer(dates)
 
-  ## 1. Define follow-up windows
-  exposures <- dplyr::group_by(x$exposures, contact_id)
+  ## 1. Initialise follow-up windows
+  ct <- dplyr::distinct(x$exposures, contact_id)
 
-  ct <- dplyr::summarise(
-    exposures,
-    first_exposure = min(date),
-    last_exposure = max(date)
-  )
-
-  ct$opens <- ct$first_exposure + delay
-  ct$closes <- ct$last_exposure + duration
+  ## All contacts start as ineligible
+  ct$opens <- Inf
+  ct$closes <- -Inf
 
   ## Initialise follow-up dates
   ct$last_visit_date <- NA_real_
@@ -124,10 +122,24 @@ sim_followup <- function(
   contacts <- dplyr::select(x$linelist, contact_id, onset_date)
   ct <- dplyr::left_join(ct, contacts, by = "contact_id")
 
-  ## 2. Loop over each day
-  follow_period <- seq.int(min(ct$opens), max(ct$closes))
+  ## 2. Loop from the first exposure to the end of follow-up
+  follow_period <- seq.int(
+    min(x$exposures$date),
+    max(x$exposures$date) + duration
+  )
 
   for (t in follow_period) {
+    ## Identify contacts exposed today
+    exposed_ids <- x$exposures$contact_id[x$exposures$date == t]
+    exposed <- ct$contact_id %in% exposed_ids
+
+    ## Start a new window if previous follow-up has expired
+    new_window <- exposed & t > ct$closes
+    ct$opens[new_window] <- t + delay
+
+    ## Extend follow-up for all contacts exposed today
+    ct$closes[exposed] <- t + duration
+
     ## 3. Identify eligible contacts
     eligible_today <- is_eligible(
       t,

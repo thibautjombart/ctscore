@@ -16,8 +16,8 @@ sim_followup(
 \arguments{
 \item{x}{a \code{ctdata} object}
 
-\item{delay}{an \code{integer} the minimum delay for follow-up to start, after the
-first exposure of the concerned contact; defaults to 1 - visit can start
+\item{delay}{an \code{integer} indicating the delay before each new
+follow-up window opens. Defaults to 1 day; i.e. visit can start
 the day after the first exposure}
 
 \item{duration}{an \code{integer} indicating the number of days after the last
@@ -52,18 +52,21 @@ based on the specified follow-up time and the probability of being followed up.
 The function returns a modified \code{ctdata} object with the simulated follow-up data added.
 }
 \details{
-Each contact is eligible from the first exposure plus \code{delay} through
-the last exposure plus \code{duration}, inclusive. Each day the number of visits
-is drawn from a binomial distribution with the number of eligible contacts
-and probability \code{coverage}. A visit on or after symptom onset records
-a detection and ends follow-up for that contact.
+Follow-up starts \code{delay} days after exposure and ends \code{duration}
+days after the most recent exposure, inclusive. Re-exposure extends
+the current follow-up window or starts a new one if the previous
+window has expired, applying \code{delay} again.
+Each day the number of visits is drawn from a binomial distribution
+with the number of eligible contacts and probability \code{coverage}.
+A visit on or after symptom onset records a detection and ends
+follow-up for that contact.
 
 Available follow-up strategies (\code{strategy} argument) include:
 \itemize{
 \item "ctscore": individuals are prioritized by highest ctscore every day of the
 simulation
 \item "random": individuals are visited at random every day of the simulation
-\item "backlog" prioritises eligible contacts with the earliest exposure date.
+\item "backlog": individuals are prioritized by their earliest exposure date.
 \item "geo_random": locations are prioritized at random every day of the
 simulation; as many contacts as possible are visited in the first chosen
 location, then if capacity remains, in the second, third, etc.
