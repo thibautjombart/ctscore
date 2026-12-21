@@ -54,6 +54,8 @@
 #'
 #' - "random": individuals are visited at random every day of the simulation
 #'
+#' - "backlog" prioritises eligible contacts with the earliest exposure date.
+#'
 #' - "geo_random": locations are prioritized at random every day of the
 #'  simulation; as many contacts as possible are visited in the first chosen
 #'  location, then if capacity remains, in the second, third, etc.
@@ -78,7 +80,7 @@ sim_followup <- function(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c("ctscore", "random"),
+  strategy = c("ctscore", "random", "backlog"),
   incub = NULL
 ) {
   if (!inherits(x, "ctdata")) {
@@ -133,7 +135,7 @@ sim_followup <- function(
       ct$closes,
       ct$detection_date
     )
-    eligible <- ct[eligible_today, c("contact_id", "last_visit_date")]
+    eligible <- ct[eligible_today, c("contact_id", "opens", "last_visit_date")]
 
     if (nrow(eligible) == 0L) {
       next
@@ -148,8 +150,9 @@ sim_followup <- function(
     ## 5. Ask the strategy which contacts to visit
     visit_ids <- switch(
       strategy,
+      ctscore = `_followup_ctscore`(eligible, n_visited, x, t, incub),
       random = `_followup_random`(eligible, n_visited),
-      ctscore = `_followup_ctscore`(eligible, n_visited, x, t, incub)
+      backlog = `_followup_backlog`(eligible, n_visited)
     )
 
     ## 6. Update visits and detections

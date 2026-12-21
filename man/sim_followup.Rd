@@ -9,7 +9,7 @@ sim_followup(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c("ctscore", "random"),
+  strategy = c("ctscore", "random", "backlog"),
   incub = NULL
 )
 }
@@ -63,6 +63,9 @@ Available follow-up strategies (\code{strategy} argument) include:
 \item "ctscore": individuals are prioritized by highest ctscore every day of the
 simulation
 \item "random": individuals are visited at random every day of the simulation
+\item "backlog" visits eligible contacts in order of first exposure, earliest
+first. Previous visits do not affect priority. Ties are broken at random
+each day.
 \item "geo_random": locations are prioritized at random every day of the
 simulation; as many contacts as possible are visited in the first chosen
 location, then if capacity remains, in the second, third, etc.

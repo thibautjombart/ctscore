@@ -49,7 +49,7 @@ test_that("sim_followup() issues correct errors", {
   msg <- "'coverage' must be <= 1"
   expect_error(sim_followup(x, coverage = 1.123), msg)
 
-  expect_error(sim_followup(x, strategy = "unknown"), "ctscore.*random")
+  expect_error(sim_followup(x, strategy = "unknown"), "ctscore.*random.*backlog")
 })
 
 test_that("sim_followup() rejects existing follow-up dates", {
@@ -59,7 +59,7 @@ test_that("sim_followup() rejects existing follow-up dates", {
 })
 
 test_that("sim_followup() records no visits when coverage is zero", {
-  for (strategy in c("random", "ctscore")) {
+  for (strategy in c("random", "ctscore", "backlog")) {
     y <- sim_followup(x, coverage = 0, strategy = strategy, incub = c(0, 1))
 
     expect_true(all(is.na(y$linelist$last_visit_date)))
@@ -115,10 +115,11 @@ test_that("only the ctscore strategy requires incub", {
   expect_error(sim_followup(x), "incub")
   expect_error(sim_followup(x, strategy = "ctscore"), "incub")
   expect_no_error(sim_followup(x, strategy = "random", coverage = 1))
+  expect_no_error(sim_followup(x, strategy = "backlog", coverage = 1))
 })
 
-test_that("both strategies use the same follow-up windows and detection rules", {
-  for (strategy in c("random", "ctscore")) {
+test_that("all strategies use the same follow-up windows and detection rules", {
+  for (strategy in c("random", "ctscore", "backlog")) {
     y <- sim_followup(
       x,
       delay = 2,
