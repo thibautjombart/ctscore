@@ -283,10 +283,9 @@
 <span><span class="co">#&gt; 2 household                 0.2</span></span></code></pre></div>
 <p>We can visualise the result:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">linelist</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">p_infected</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">contact_id</span>, <span class="va">p_infected</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">linelist</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">p_infected</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">contact_id</span>, <span class="va">p_infected</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">10</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">10</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"Probability of the contact being infected"</span>,</span>
@@ -344,7 +343,7 @@
 <code class="sourceCode R"><span><span class="va">xs</span><span class="op">$</span><span class="va">linelist</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">score</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/reorder.factor.html" class="external-link">reorder</a></span><span class="op">(</span><span class="va">contact_id</span>, <span class="va">score</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_bar.html" class="external-link">geom_col</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">10</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> </span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_continuous.html" class="external-link">scale_x_continuous</a></span><span class="op">(</span>n.breaks <span class="op">=</span> <span class="fl">10</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_bw</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span></span>
 <span>    x <span class="op">=</span> <span class="st">"ctscore (probability of detecting symptoms)"</span>,</span>
@@ -355,7 +354,7 @@
 <p>We can use <code><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble()</a></code> to flatten the <code>ctdata</code> object into a single data frame, joining the <code>risk</code> table onto each exposure. The argument <code>by_contact</code> indicates whether to return one row per contact (TRUE) or one row per exposure (FALSE, default):</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_max</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">6</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
@@ -460,7 +459,7 @@
 <p>The contact (ID 13) has the highest score because they had multiple exposures, including several funeral exposures, and were last seen 26 days ago (on day 5, current day is 31), so there was ample time for symptoms to have appeared since then. In fact, the linelist recorded that this contact was infected and developed symptoms on day 14.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span> </span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/slice.html" class="external-link">slice_min</a></span><span class="op">(</span><span class="va">score</span>, n <span class="op">=</span> <span class="fl">4</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html" class="external-link">%&gt;%</a></span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table style="width:100%;" class="table">
 <colgroup>
@@ -567,10 +566,10 @@
 <span>  n_contacts <span class="op">=</span> <span class="fl">20</span>,</span>
 <span>  duration <span class="op">=</span> <span class="fl">30</span>,</span>
 <span>  incub <span class="op">=</span> <span class="va">incub</span><span class="op">$</span><span class="fu">r</span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>,</span>
-<span>  locations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">0.7</span>, cityB <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span>,</span>
-<span>  n_exposures <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">2</span>, cityB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  locations_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">0.7</span>, cityB <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span>,</span>
+<span>  exposures_per_loc <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>cityA <span class="op">=</span> <span class="fl">2</span>, cityB <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  infection_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.2</span>, funeral <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span>,</span>
-<span>  type_proba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.7</span>, funeral <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
+<span>  exposures_freq <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>household <span class="op">=</span> <span class="fl">0.7</span>, funeral <span class="op">=</span> <span class="fl">0.3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">sim</span></span>
 <span><span class="co">#&gt; &lt;ctdata&gt;: 20 contact(s), 55 exposure(s), 2 exposure type(s)</span></span>
@@ -622,45 +621,62 @@
 <span><span class="co">#&gt;   &lt;chr&gt;                   &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1 funeral                   0.4</span></span>
 <span><span class="co">#&gt; 2 household                 0.2</span></span></code></pre></div>
-<p><code>last_visit_date</code> is empty as we have not yet simulated a follow-up strategy. We can simulate a follow-up strategy using the <code><a href="reference/sim_followup.html">sim_followup()</a></code> function.</p>
+<div class="section level3">
+<h3 id="simulating-follow-up">Simulating follow-up<a class="anchor" aria-label="anchor" href="#simulating-follow-up"></a>
+</h3>
+<p>Each day, <code><a href="reference/sim_followup.html">sim_followup()</a></code> uses <code>coverage</code> to draw the number of visits. The default strategy picks eligible contacts with the highest ctscores first.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">f_scored</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/sim_followup.html">sim_followup</a></span><span class="op">(</span></span>
-<span>    time <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>    delay <span class="op">=</span> <span class="fl">5</span>,</span>
+<span>    duration <span class="op">=</span> <span class="va">incub</span><span class="op">$</span><span class="fu">q</span><span class="op">(</span><span class="fl">0.99</span><span class="op">)</span>,</span>
+<span>    coverage <span class="op">=</span> <span class="fl">0.2</span>,</span>
+<span>    incub <span class="op">=</span> <span class="va">incub</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="va">f_scored</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span>by_contact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 20 × 10</span></span>
+<span><span class="co">#&gt;    contact_id location last_visit_date infected onset_date infection_date</span></span>
+<span><span class="co">#&gt;    &lt;chr&gt;      &lt;chr&gt;              &lt;dbl&gt; &lt;lgl&gt;         &lt;dbl&gt;          &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt;  1 1          cityB                 50 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt;  2 10         cityA                 NA TRUE             11              7</span></span>
+<span><span class="co">#&gt;  3 11         cityB                 46 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt;  4 12         cityA                 52 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt;  5 13         cityA                 48 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt;  6 14         cityB                 18 TRUE             19             14</span></span>
+<span><span class="co">#&gt;  7 15         cityB                 13 TRUE             16              9</span></span>
+<span><span class="co">#&gt;  8 16         cityA                 11 TRUE             12              4</span></span>
+<span><span class="co">#&gt;  9 17         cityA                 47 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 10 18         cityA                 47 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 11 19         cityA                 50 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 12 2          cityA                 21 TRUE             23             16</span></span>
+<span><span class="co">#&gt; 13 20         cityA                 49 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 14 3          cityB                 28 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 15 4          cityB                 46 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 16 5          cityA                 23 TRUE             27             12</span></span>
+<span><span class="co">#&gt; 17 6          cityB                 31 TRUE             34             25</span></span>
+<span><span class="co">#&gt; 18 7          cityA                 47 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; 19 8          cityB                 NA TRUE             16             14</span></span>
+<span><span class="co">#&gt; 20 9          cityA                 28 FALSE            NA             NA</span></span>
+<span><span class="co">#&gt; # ℹ 4 more variables: detection_date &lt;dbl&gt;, ever_visited &lt;lgl&gt;, detected &lt;lgl&gt;,</span></span>
+<span><span class="co">#&gt; #   exposures &lt;list&gt;</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f_scored</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">location</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-17-1.png" alt="" width="100%"></p>
+<p>To select eligible contacts at random, set <code>strategy = "random"</code>. You can omit the <code>incub</code> argument for this strategy.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f_random</span> <span class="op">&lt;-</span> <span class="va">sim</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/sim_followup.html">sim_followup</a></span><span class="op">(</span></span>
 <span>    delay <span class="op">=</span> <span class="fl">5</span>,</span>
 <span>    duration <span class="op">=</span> <span class="va">incub</span><span class="op">$</span><span class="fu">q</span><span class="op">(</span><span class="fl">0.99</span><span class="op">)</span>,</span>
 <span>    coverage <span class="op">=</span> <span class="fl">0.2</span>,</span>
 <span>    strategy <span class="op">=</span> <span class="st">"random"</span></span>
 <span>  <span class="op">)</span></span>
-<span><span class="va">f</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span>by_contact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 20 × 8</span></span>
-<span><span class="co">#&gt;    contact_id location last_visit_date infected onset_date infection_date</span></span>
-<span><span class="co">#&gt;    &lt;chr&gt;      &lt;chr&gt;              &lt;dbl&gt; &lt;lgl&gt;         &lt;dbl&gt;          &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1 1          cityB                 40 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt;  2 10         cityA                 NA TRUE             11              7</span></span>
-<span><span class="co">#&gt;  3 11         cityB                 44 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt;  4 12         cityA                 47 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt;  5 13         cityA                 43 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt;  6 14         cityB                 18 TRUE             19             14</span></span>
-<span><span class="co">#&gt;  7 15         cityB                 14 TRUE             16              9</span></span>
-<span><span class="co">#&gt;  8 16         cityA                 NA TRUE             12              4</span></span>
-<span><span class="co">#&gt;  9 17         cityA                 44 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 10 18         cityA                 51 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 11 19         cityA                 46 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 12 2          cityA                 21 TRUE             23             16</span></span>
-<span><span class="co">#&gt; 13 20         cityA                 48 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 14 3          cityB                 29 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 15 4          cityB                 47 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 16 5          cityA                 26 TRUE             27             12</span></span>
-<span><span class="co">#&gt; 17 6          cityB                 32 TRUE             34             25</span></span>
-<span><span class="co">#&gt; 18 7          cityA                 45 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; 19 8          cityB                 NA TRUE             16             14</span></span>
-<span><span class="co">#&gt; 20 9          cityA                 26 FALSE            NA             NA</span></span>
-<span><span class="co">#&gt; # ℹ 2 more variables: detection_date &lt;dbl&gt;, exposures &lt;list&gt;</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span> <span class="op">+</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">f_random</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span><span class="va">location</span>, scales <span class="op">=</span> <span class="st">"free_y"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-17-1.png" alt="" width="100%"></p>
+<p><img src="reference/figures/README-unnamed-chunk-18-1.png" alt="" width="100%"></p>
+</div>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="license">

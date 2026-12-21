@@ -5,10 +5,11 @@ by
 [`make_ctdata()`](thibautjombart.github.io/ctscore/reference/make_ctdata.md)
 or simulated via
 [`sim_ctdata()`](thibautjombart.github.io/ctscore/reference/sim_ctdata.md).
-The function simulates follow-up for each individual in the `ctdata`
-object, based on the specified follow-up time and the probability of
-being followed up. The function returns a modified `ctdata` object with
-the simulated follow-up data added.
+If the object already has follow-up data, the function will issue an
+error. The function simulates follow-up for each individual in the
+`ctdata` object, based on the specified follow-up time and the
+probability of being followed up. The function returns a modified
+`ctdata` object with the simulated follow-up data added.
 
 ## Usage
 
@@ -18,7 +19,8 @@ sim_followup(
   delay = 1,
   duration = 21,
   coverage = 0,
-  strategy = c("random", "geo_random", "ctscore", "geo_ctscore")
+  strategy = c("ctscore", "random"),
+  incub = NULL
 )
 ```
 
@@ -48,17 +50,40 @@ sim_followup(
 - strategy:
 
   a `character` indicating the follow-up strategy to use in the
-  simulations; currently available values are: "random"; see details
-  section for more information
+  simulations. Default is `"ctscore"`. See details section for more
+  information.
+
+- incub:
+
+  Incubation period distribution for default `strategy = "ctscore"`.
+  Supply probabilities for days 0, 1, 2, ... or a `distcrete` object, as
+  in
+  [`ctscore()`](thibautjombart.github.io/ctscore/reference/ctscore.md).
 
 ## Value
 
-`x` with columns `last_visit_date` and `detection_date` updated
-according to the follow-up strategy.
+`x` with four columns updated in `linelist`:
+
+- `last_visit_date` records the most recent visit without symptoms.
+
+- `detection_date` records the first visit with symptoms.
+
+- `ever_visited` indicates whether the contact received any visit.
+
+- `detected` indicates whether symptoms were detected.
 
 ## Details
 
+Each contact is eligible from the first exposure plus `delay` through
+the last exposure plus `duration`, inclusive. Each day the number of
+visits is drawn from a binomial distribution with the number of eligible
+contacts and probability `coverage`. A visit on or after symptom onset
+records a detection and ends follow-up for that contact.
+
 Available follow-up strategies (`strategy` argument) include:
+
+- "ctscore": individuals are prioritized by highest ctscore every day of
+  the simulation
 
 - "random": individuals are visited at random every day of the
   simulation
@@ -66,9 +91,6 @@ Available follow-up strategies (`strategy` argument) include:
 - "geo_random": locations are prioritized at random every day of the
   simulation; as many contacts as possible are visited in the first
   chosen location, then if capacity remains, in the second, third, etc.
-
-- "ctscore": individuals are prioritized by highest ctscore every day of
-  the simulation
 
 - "geo_ctscore": geographic locations are prioritized according by
   highest ctscore every day of the simulation; as many contacts as
@@ -84,18 +106,18 @@ to simulate them
 
 ## Author
 
-Thibaut Jombart
+Thibaut Jombart, Cyril Geismar
 
 ## Examples
 
 ``` r
 sim_ctdata(
-  n_contacts = 50, 
-  duration = 30, 
+  n_contacts = 50,
+  duration = 30,
   exposures_freq = list(low = 0.9, high = 0.1),
   infection_proba = list(low = 0.2, high = 0.95)
   ) |>
-  sim_followup(coverage = 0.2, delay = 7, strategy = "random") |>
+  sim_followup(delay = 7, coverage = 0.2, incub = c(0, 1)) |>
   plot()
 
 ```

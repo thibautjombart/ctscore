@@ -256,10 +256,9 @@ We can visualise the result:
 
 ``` r
 
-
 ggplot(x$linelist, aes(x = p_infected, y = reorder(contact_id, p_infected))) +
   geom_col() +
-  scale_x_continuous(n.breaks = 10, limits = c(0,1)) + 
+  scale_x_continuous(n.breaks = 10, limits = c(0, 1)) +
   theme_bw() +
   labs(
     x = "Probability of the contact being infected",
@@ -344,7 +343,7 @@ can be useful for prioritising visits:
 xs$linelist |>
   ggplot(aes(x = score, y = reorder(contact_id, score))) +
   geom_col() +
-  scale_x_continuous(n.breaks = 10, limits = c(0,1)) + 
+  scale_x_continuous(n.breaks = 10, limits = c(0, 1)) +
   theme_bw() +
   labs(
     x = "ctscore (probability of detecting symptoms)",
@@ -365,7 +364,7 @@ whether to return one row per contact (TRUE) or one row per exposure
 ``` r
 
 as_tibble(xs) |>
-  slice_max(score, n = 6) %>% 
+  slice_max(score, n = 6) %>%
   knitr::kable()
 ```
 
@@ -387,7 +386,7 @@ that this contact was infected and developed symptoms on day 14.
 ``` r
 
 as_tibble(xs) |>
-  slice_min(score, n = 4) %>% 
+  slice_min(score, n = 4) %>%
   knitr::kable()
 ```
 
@@ -422,10 +421,10 @@ sim <- sim_ctdata(
   n_contacts = 20,
   duration = 30,
   incub = incub$r(100),
-  locations = list(cityA = 0.7, cityB = 0.3),
-  n_exposures = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
+  locations_freq = list(cityA = 0.7, cityB = 0.3),
+  exposures_per_loc = list(cityA = 2, cityB = c(2, 2, 3, 4, 5, 10)),
   infection_proba = list(household = 0.2, funeral = 0.4),
-  type_proba = list(household = 0.7, funeral = 0.3)
+  exposures_freq = list(household = 0.7, funeral = 0.3)
 )
 sim
 #> <ctdata>: 20 contact(s), 55 exposure(s), 2 exposure type(s)
@@ -479,52 +478,73 @@ sim
 #> 2 household                 0.2
 ```
 
-`last_visit_date` is empty as we have not yet simulated a follow-up
-strategy. We can simulate a follow-up strategy using the
+### Simulating follow-up
+
+Each day,
 [`sim_followup()`](thibautjombart.github.io/ctscore/reference/sim_followup.md)
-function.
+uses `coverage` to draw the number of visits. The default strategy picks
+eligible contacts with the highest ctscores first.
 
 ``` r
 
-f <- sim |>
+f_scored <- sim |>
   sim_followup(
-    time = 30,
+    delay = 5,
+    duration = incub$q(0.99),
+    coverage = 0.2,
+    incub = incub
+  )
+f_scored |> as_tibble(by_contact = TRUE)
+#> # A tibble: 20 × 10
+#>    contact_id location last_visit_date infected onset_date infection_date
+#>    <chr>      <chr>              <dbl> <lgl>         <dbl>          <dbl>
+#>  1 1          cityB                 50 FALSE            NA             NA
+#>  2 10         cityA                 NA TRUE             11              7
+#>  3 11         cityB                 46 FALSE            NA             NA
+#>  4 12         cityA                 52 FALSE            NA             NA
+#>  5 13         cityA                 48 FALSE            NA             NA
+#>  6 14         cityB                 18 TRUE             19             14
+#>  7 15         cityB                 13 TRUE             16              9
+#>  8 16         cityA                 11 TRUE             12              4
+#>  9 17         cityA                 47 FALSE            NA             NA
+#> 10 18         cityA                 47 FALSE            NA             NA
+#> 11 19         cityA                 50 FALSE            NA             NA
+#> 12 2          cityA                 21 TRUE             23             16
+#> 13 20         cityA                 49 FALSE            NA             NA
+#> 14 3          cityB                 28 FALSE            NA             NA
+#> 15 4          cityB                 46 FALSE            NA             NA
+#> 16 5          cityA                 23 TRUE             27             12
+#> 17 6          cityB                 31 TRUE             34             25
+#> 18 7          cityA                 47 FALSE            NA             NA
+#> 19 8          cityB                 NA TRUE             16             14
+#> 20 9          cityA                 28 FALSE            NA             NA
+#> # ℹ 4 more variables: detection_date <dbl>, ever_visited <lgl>, detected <lgl>,
+#> #   exposures <list>
+```
+
+``` r
+
+plot(f_scored) +
+  facet_wrap(~location, scales = "free_y")
+```
+
+![](reference/figures/README-unnamed-chunk-17-1.png)
+
+To select eligible contacts at random, set `strategy = "random"`. You
+can omit the `incub` argument for this strategy.
+
+``` r
+
+f_random <- sim |>
+  sim_followup(
     delay = 5,
     duration = incub$q(0.99),
     coverage = 0.2,
     strategy = "random"
   )
-f |> as_tibble(by_contact = TRUE)
-#> # A tibble: 20 × 8
-#>    contact_id location last_visit_date infected onset_date infection_date
-#>    <chr>      <chr>              <dbl> <lgl>         <dbl>          <dbl>
-#>  1 1          cityB                 40 FALSE            NA             NA
-#>  2 10         cityA                 NA TRUE             11              7
-#>  3 11         cityB                 44 FALSE            NA             NA
-#>  4 12         cityA                 47 FALSE            NA             NA
-#>  5 13         cityA                 43 FALSE            NA             NA
-#>  6 14         cityB                 18 TRUE             19             14
-#>  7 15         cityB                 14 TRUE             16              9
-#>  8 16         cityA                 NA TRUE             12              4
-#>  9 17         cityA                 44 FALSE            NA             NA
-#> 10 18         cityA                 51 FALSE            NA             NA
-#> 11 19         cityA                 46 FALSE            NA             NA
-#> 12 2          cityA                 21 TRUE             23             16
-#> 13 20         cityA                 48 FALSE            NA             NA
-#> 14 3          cityB                 29 FALSE            NA             NA
-#> 15 4          cityB                 47 FALSE            NA             NA
-#> 16 5          cityA                 26 TRUE             27             12
-#> 17 6          cityB                 32 TRUE             34             25
-#> 18 7          cityA                 45 FALSE            NA             NA
-#> 19 8          cityB                 NA TRUE             16             14
-#> 20 9          cityA                 26 FALSE            NA             NA
-#> # ℹ 2 more variables: detection_date <dbl>, exposures <list>
-```
 
-``` r
-
-plot(f) +
+plot(f_random) +
   facet_wrap(~location, scales = "free_y")
 ```
 
-![](reference/figures/README-unnamed-chunk-17-1.png)
+![](reference/figures/README-unnamed-chunk-18-1.png)
