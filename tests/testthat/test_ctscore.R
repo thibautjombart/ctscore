@@ -128,3 +128,26 @@ test_that(
     )
   }
 )
+
+
+test_that(
+  "ctscore() returns a finite score when an earlier exposure is past the incubation period",
+  {
+    x <- make_ctdata(
+      exposures = tibble::tibble(
+        contact_id = c("A", "A", "B"),
+        date = c(1, 5, 5),
+        exposure_type = "low"
+      ),
+      linelist = tibble::tibble(
+        contact_id = c("A", "B"),
+        last_visit_date = c(4, 4)
+      ),
+      infection_proba = list(low = 0.1)
+    )
+
+    res <- ctscore(x, incub = c(0, 0.2, 0.5, 0.3), current_date = 6)
+
+    expect_equal(res, c(A = 0.018, B = 0.02))
+  }
+)
