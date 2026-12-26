@@ -25,7 +25,7 @@ calculate_p_symptoms <- function(e, s, t, incub) {
   out <- num / denom
 
   ## fix mandatory zeros
-  are_zero <- t <= s | t < e
+  are_zero <- t <= s | t < e | denom <= 0
   out[are_zero] <- 0
   out
 }
