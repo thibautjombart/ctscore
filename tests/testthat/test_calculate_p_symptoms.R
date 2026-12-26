@@ -26,10 +26,10 @@ test_that(
       0
     )
 
-    ### These should be NaN because no symptom until the incubation PMF reaches
-    ### 0 mass
-    expect_true(
-      is.nan(calculate_p_symptoms(e = 0, s = 7, t = 10, incub))
+    ### Last visit on the final day of the incubation period
+    expect_equal(
+      calculate_p_symptoms(e = 0, s = 7, t = 10, incub),
+      0
     )
 
     ### non-zero values, no followup
@@ -57,11 +57,11 @@ test_that(
       sum(w[5:7]) / sum(w[5:8])
     )
 
-
-    ### corner-case: follow-up reaches into 0 mass of the incubation PMF
-    ### this should never happen
-    res <- calculate_p_symptoms(e = 0, s = 10, t = 100, incub)
-    expect_true(is.na(res))
+    ### Last visit after the incubation period
+    expect_equal(
+      calculate_p_symptoms(e = 0, s = 10, t = 100, incub),
+      0
+    )
   }
 )
 
