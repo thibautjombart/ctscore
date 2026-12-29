@@ -1,15 +1,10 @@
 # Simulate follow-up for contact tracing data
 
-This function adds simulated follow-up to a `ctdata` object as generated
-by
+Simulate daily visits to contacts in a `ctdata` object created by
 [`make_ctdata()`](thibautjombart.github.io/ctscore/reference/make_ctdata.md)
-or simulated via
+or
 [`sim_ctdata()`](thibautjombart.github.io/ctscore/reference/sim_ctdata.md).
-If the object already has follow-up data, the function will issue an
-error. The function simulates follow-up for each individual in the
-`ctdata` object, based on the specified follow-up time and the
-probability of being followed up. The function returns a modified
-`ctdata` object with the simulated follow-up data added.
+All values in `last_visit_date` must be missing.
 
 ## Usage
 
@@ -32,26 +27,23 @@ sim_followup(
 
 - delay:
 
-  an `integer` indicating the delay before each new follow-up window
-  opens. Defaults to 1 day; i.e. visit can start the day after the first
-  exposure
+  Number of days from exposure to listing. A contact can first be
+  visited on the day of listing. Defaults to 1 day.
 
 - duration:
 
-  an `integer` indicating the number of days after the last exposure a
-  contact should be followed for; usually determined according to the
-  incubation time distribution; defaults to 21 days
+  Number of days from exposure to the last eligible day of follow-up.
+  Defaults to 21 days.
 
 - coverage:
 
-  the expected proportion of contacts visited at any time step; defaults
-  to 0 - no follow-up
+  Expected proportion of eligible contacts visited each day. Defaults to
+  0 (no visits).
 
 - strategy:
 
-  a `character` indicating the follow-up strategy to use in the
-  simulations. Default is `"ctscore"`. See details section for more
-  information.
+  How to select contacts for visits. Defaults to `"ctscore"`. See
+  Details for the available strategies.
 
 - incub:
 
@@ -74,33 +66,33 @@ sim_followup(
 
 ## Details
 
-Follow-up starts `delay` days after exposure and ends `duration` days
-after the most recent exposure, inclusive. Re-exposure extends the
-current follow-up window or starts a new one if the previous window has
-expired, applying `delay` again. Each day the number of visits is drawn
-from a binomial distribution with the number of eligible contacts and
-probability `coverage`. A visit on or after symptom onset records a
-detection and ends follow-up for that contact.
+Contact tracing teams follow up with exposed individuals to check for
+symptoms. Each exposure becomes known to the team `delay` days after it
+occurs. This is the listing date.
 
-Available follow-up strategies (`strategy` argument) include:
+A contact is eligible for follow-up from the listing date until
+`duration` days after the exposure, inclusive.
 
-- "ctscore": individuals are prioritized by highest ctscore every day of
-  the simulation
+If another exposure is listed during follow-up, the window extends to
+`duration` days after the new exposure. If the previous window has
+already closed, a new one opens on the listing date.
 
-- "random": individuals are visited at random every day of the
-  simulation
+Each day, the simulation draws the number of visits from a binomial
+distribution with the number of eligible contacts as the number of
+trials and `coverage` as the probability of a visit.
 
-- "backlog": individuals are prioritized by their earliest exposure
-  date.
+The chosen `strategy` determines which eligible contacts are visited:
 
-- "geo_random": locations are prioritized at random every day of the
-  simulation; as many contacts as possible are visited in the first
-  chosen location, then if capacity remains, in the second, third, etc.
+- `"ctscore"`: prioritises contacts with the highest scores, calculated
+  using only exposures listed by that day.
 
-- "geo_ctscore": geographic locations are prioritized according by
-  highest ctscore every day of the simulation; as many contacts as
-  possible are visited in the first chosen location, then if capacity
-  remains, in the second, third, etc.
+- `"random"`: selects contacts at random.
+
+- `"backlog"`: prioritises contacts whose current follow-up windows
+  opened earliest.
+
+A visit on or after symptom onset results in detection and ends
+follow-up for that contact.
 
 ## See also
 
