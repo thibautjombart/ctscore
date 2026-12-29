@@ -1,4 +1,4 @@
-test_that("backlog prioritises the earliest exposures regardless of visits", {
+test_that("followup_backlog() prioritises the earliest open windows", {
   eligible <- tibble::tibble(
     contact_id = c("A", "B", "C"),
     opens = c(5, 3, 4),
@@ -6,12 +6,12 @@ test_that("backlog prioritises the earliest exposures regardless of visits", {
   )
 
   expect_identical(
-    `_followup_backlog`(eligible, n_visited = 2),
+    followup_backlog(eligible, n_visited = 2),
     c("B", "C")
   )
 })
 
-test_that("backlog breaks ties randomly among the earliest exposures", {
+test_that("followup_backlog() breaks ties at random", {
   eligible <- tibble::tibble(
     contact_id = c("A", "B", "C"),
     opens = c(2, 2, 3),
@@ -19,7 +19,7 @@ test_that("backlog breaks ties randomly among the earliest exposures", {
   )
 
   set.seed(48)
-  ids <- replicate(20, `_followup_backlog`(eligible, n_visited = 1))
+  ids <- replicate(20, followup_backlog(eligible, n_visited = 1))
 
   expect_setequal(unique(ids), c("A", "B"))
 })

@@ -1,35 +1,50 @@
-x <- make_ctdata(
-  exposures = data.frame(
-    contact_id = c("A", "A", "B", "C"),
-    date = c(1, 3, 1, 1),
-    exposure_type = c("low", "high", "high", "high")
-  ),
-  infection_proba = list(low = 0.2, high = 0.8)
-)
-incub <- c(0, 0.25, 0.5, 0.25)
-
-test_that("_followup_ctscore() ranks eligible contacts using exposures to date", {
-  ## Only B and A are eligible, in a different order from the exposures.
-  eligible <- x$linelist[c(2, 1), ]
-
-  ## B ranks first on day 2. A moves ahead after the second exposure.
-  expect_identical(
-    `_followup_ctscore`(eligible, n_visited = 2, x, t = 2, incub),
-    c("B", "A")
+test_that("followup_ctscore() selects the highest scores first", {
+  eligible <- tibble::tibble(
+    contact_id = c("A", "B", "C"),
+    score = c(0.2, 0.8, 0.5)
   )
-  expect_identical(
-    `_followup_ctscore`(eligible, n_visited = 1, x, t = 6, incub),
-    "A"
-  )
+
+  expect_identical(followup_ctscore(eligible, n_visited = 2), c("B", "C"))
 })
 
-test_that("_followup_ctscore() breaks ties at random", {
-  ## B and C share the highest score on day 2.
-  set.seed(23)
-  ids <- replicate(10, `_followup_ctscore`(x$linelist, 1, x, 2, incub))
+test_that("followup_ctscore() breaks ties at random", {
+  eligible <- tibble::tibble(
+    contact_id = c("A", "B", "C"),
+    score = c(0.2, 0.8, 0.8)
+  )
 
-  expect_length(ids, 10)
+  set.seed(23)
+  ids <- replicate(10, followup_ctscore(eligible, n_visited = 1))
   expect_setequal(unique(ids), c("B", "C"))
+})
+
+test_that("sim_followup() scores an exposure only once it is listed", {
+  x <- make_ctdata(
+    exposures = data.frame(
+      contact_id = c("A", "A", "B"),
+      date = c(1, 2, 1),
+      exposure_type = c("low", "high", "medium")
+    ),
+    linelist = data.frame(
+      contact_id = c("A", "B"),
+      infected = TRUE,
+      onset_date = 4
+    ),
+    infection_proba = list(low = 0.2, medium = 0.4, high = 0.9)
+  )
+
+  ## B ranks first on day 3. A's high-risk exposure is listed on day 4.
+  set.seed(4)
+  y <- sim_followup(
+    x,
+    delay = 2,
+    duration = 3,
+    coverage = 0.5,
+    incub = c(0, 0.25, 0.5, 0.25)
+  )
+
+  expect_identical(y$linelist$last_visit_date, c(NA, 3))
+  expect_identical(y$linelist$detection_date, c(4, NA))
 })
 
 test_that("a symptom-free visit can change tomorrow's priority", {
@@ -55,7 +70,7 @@ test_that("a symptom-free visit can change tomorrow's priority", {
     duration = 2,
     coverage = 0.5,
     strategy = "ctscore",
-    incub = incub
+    incub = c(0, 0.25, 0.5, 0.25)
   )
 
   expect_identical(y$linelist$last_visit_date, day + c(1, NA))
